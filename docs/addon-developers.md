@@ -1,6 +1,6 @@
-# Using Categorizor in your addon
+# Using Songbook in your addon
 
-Categorizor answers one question: which category is this item in? Give it an item; it gives back a category. Showing the answer is up to your addon.
+Songbook answers one question: which category is this item in? Give it an item; it gives back a category. Showing the answer is up to your addon.
 
 - [API at a glance](#api-at-a-glance)
 - [Getting started](#getting-started)
@@ -12,7 +12,7 @@ Categorizor answers one question: which category is this item in? Give it an ite
 
 ## API at a glance
 
-All on `Categorizor.API`. `item` is an item id or an item link; `key` is a category key such as `"junk"`.
+All on `Songbook.API`. `item` is an item id or an item link; `key` is a category key such as `"junk"`.
 
 Most addons need only `GetItemCategory`, `GetCategories` and `AddListener`. The Add, Remove and Set calls are for addons that let the player edit categories.
 
@@ -36,7 +36,7 @@ Most addons need only `GetItemCategory`, `GetCategories` and `AddListener`. The 
 | `SetCategoryIcon(key, icon)` | The player picks an icon | ok |
 | [`SetCategoryPosition(key, position)`](#let-weapons-keep-grey-weapons) | The player changes which category comes first | ok |
 | [`SetCategoryParent(key, parentKey)`](#put-a-category-inside-another) | The player puts a category inside another; nil puts it back at the top | ok, or false and a message |
-| [`AddCategories(source, list)`](#bring-over-categories-from-another-addon) | You move your addon's own categories into Categorizor | how many were added, or nil and a message |
+| [`AddCategories(source, list)`](#bring-over-categories-from-another-addon) | You move your addon's own categories into Songbook | how many were added, or nil and a message |
 
 ### Rule actions
 
@@ -72,31 +72,31 @@ Each category has at most one rule: a table of conditions, all of which must hol
 ### 1. Depend on it
 
 ```
-## Dependencies: Categorizor
+## Dependencies: Songbook
 ```
 
-Use `## OptionalDeps: Categorizor` instead if your addon works without it. On CurseForge, add Categorizor under your project's **Relations** as a Required (or Optional) Dependency so the app installs it with yours.
+Use `## OptionalDeps: Songbook` instead if your addon works without it. On CurseForge, add Songbook under your project's **Relations** as a Required (or Optional) Dependency so the app installs it with yours.
 
 ### 2. Ask it about an item
 
 ```lua
-local Categorizor = Categorizor -- nil when not installed
+local Songbook = Songbook -- nil when not installed
 
-if Categorizor then
-    local key, name = Categorizor.API.GetItemCategory(itemLink)
+if Songbook then
+    local key, name = Songbook.API.GetItemCategory(itemLink)
 end
 ```
 
 Store the **key** (`"junk"`, `"custom:3"`), never the name: players rename categories, keys never change.
 
-The first time the game sees an item, its details have not arrived from the server yet. Categorizor then returns `nil` instead of a guess, and calls your listener once the details arrive. Ask again then. Items in the player's bags are almost always loaded already.
+The first time the game sees an item, its details have not arrived from the server yet. Songbook then returns `nil` instead of a guess, and calls your listener once the details arrive. Ask again then. Items in the player's bags are almost always loaded already.
 
 ### 3. Hear about changes
 
 Your listener is called with an item id when only that item changed: it finished loading, or was put in a category or sent back to automatic. It is called with nothing when a category or rule changed, since any item may move.
 
 ```lua
-Categorizor.API.AddListener(function(itemID)
+Songbook.API.AddListener(function(itemID)
     if itemID then MyBagWindow:RefreshItem(itemID) else MyBagWindow:Refresh() end
 end)
 ```
@@ -122,7 +122,7 @@ Nesting does not change this either: an item gets the one category that takes it
 Use this when you have one item and want to show where it belongs.
 
 ```lua
-local _, name = Categorizor.API.GetItemCategory(itemLink)
+local _, name = Songbook.API.GetItemCategory(itemLink)
 if name then tooltip:AddLine("Category: " .. name) end
 ```
 
@@ -133,14 +133,14 @@ Use this when your window shows items under category headers. Ask once per item,
 ```lua
 local byCategory = {}
 for _, item in ipairs(MyBagWindow:Items()) do
-    local key = Categorizor.API.GetItemCategory(item.link, item.bag, item.slot)
+    local key = Songbook.API.GetItemCategory(item.link, item.bag, item.slot)
     if key then
         byCategory[key] = byCategory[key] or {}
         table.insert(byCategory[key], item)
     end
 end
 
-for _, category in ipairs(Categorizor.API.GetCategories()) do
+for _, category in ipairs(Songbook.API.GetCategories()) do
     if byCategory[category.key] then
         MyBagWindow:DrawHeader(category.name, category.icon)
         MyBagWindow:DrawItems(byCategory[category.key])
@@ -153,7 +153,7 @@ end
 Use this in a vendor helper, so the player's own choices (a grey item they moved out of Junk, say) are respected.
 
 ```lua
-if Categorizor.API.GetItemCategory(itemLink, bag, slot) == "junk" then
+if Songbook.API.GetItemCategory(itemLink, bag, slot) == "junk" then
     C_Container.UseContainerItem(bag, slot)
 end
 ```
@@ -164,7 +164,7 @@ Use this when the player selects a parent, such as Fishing, and you list everyth
 
 ```lua
 local parentOf = {}
-for _, category in ipairs(Categorizor.API.GetCategories()) do parentOf[category.key] = category.parent end
+for _, category in ipairs(Songbook.API.GetCategories()) do parentOf[category.key] = category.parent end
 
 local function isInside(key, parentKey)
     while key do
@@ -175,7 +175,7 @@ local function isInside(key, parentKey)
 end
 
 for _, item in ipairs(MyBagWindow:Items()) do
-    if isInside(Categorizor.API.GetItemCategory(item.link, item.bag, item.slot), selectedKey) then
+    if isInside(Songbook.API.GetItemCategory(item.link, item.bag, item.slot), selectedKey) then
         MyBagWindow:DrawItem(item)
     end
 end
@@ -186,8 +186,8 @@ end
 Use this when you need the category names, for a menu or a settings list.
 
 ```lua
-for _, category in ipairs(Categorizor.API.GetCategories()) do
-    menu:AddButton(category.name, function() Categorizor.API.SetItemCategory(itemLink, category.key) end)
+for _, category in ipairs(Songbook.API.GetCategories()) do
+    menu:AddButton(category.name, function() Songbook.API.SetItemCategory(itemLink, category.key) end)
 end
 ```
 
@@ -196,18 +196,18 @@ end
 Use this so your window follows changes made in any addon. Redraw one item when you are told which; redraw everything otherwise.
 
 ```lua
-Categorizor.API.AddListener(function(itemID)
+Songbook.API.AddListener(function(itemID)
     if itemID then MyBagWindow:RefreshItem(itemID) else MyBagWindow:Refresh() end
 end)
 ```
 
-### Keep working when Categorizor is not installed
+### Keep working when Songbook is not installed
 
-Use this with `## OptionalDeps: Categorizor`, falling back to the game's item type.
+Use this with `## OptionalDeps: Songbook`, falling back to the game's item type.
 
 ```lua
 local function categoryName(itemLink)
-    if Categorizor then return select(2, Categorizor.API.GetItemCategory(itemLink)) end
+    if Songbook then return select(2, Songbook.API.GetItemCategory(itemLink)) end
     local classID = select(6, C_Item.GetItemInfoInstant(itemLink))
     return classID and C_Item.GetItemClassInfo(classID) or OTHER
 end
@@ -222,9 +222,9 @@ Only needed if your addon lets the player create or change categories.
 Use this when the player makes a category such as "Upgrades": green or blue armor and weapons.
 
 ```lua
-local key, message = Categorizor.API.AddCategory("Upgrades", 133784)
+local key, message = Songbook.API.AddCategory("Upgrades", 133784)
 if not key then print(message) return end -- e.g. the name is taken
-Categorizor.API.SetCategoryRule(key, { classID = { 2, 4 }, qualityMin = 2, qualityMax = 3 })
+Songbook.API.SetCategoryRule(key, { classID = { 2, 4 }, qualityMin = 2, qualityMax = 3 })
 ```
 
 ### Put an item in a category by hand
@@ -232,15 +232,15 @@ Categorizor.API.SetCategoryRule(key, { classID = { 2, 4 }, qualityMin = 2, quali
 Use this when the player drags an item onto a category. It stays there whatever the rule says.
 
 ```lua
-Categorizor.API.SetItemCategory(itemLink, targetKey)
+Songbook.API.SetItemCategory(itemLink, targetKey)
 ```
 
 ### Send an item back to automatic
 
-Use this for "Reset category": Categorizor then decides the item's category again.
+Use this for "Reset category": Songbook then decides the item's category again.
 
 ```lua
-Categorizor.API.RemoveItemCategory(itemLink)
+Songbook.API.RemoveItemCategory(itemLink)
 ```
 
 ### Let Weapons keep grey weapons
@@ -248,8 +248,8 @@ Categorizor.API.RemoveItemCategory(itemLink)
 Use this when the player wants item types to come before Junk.
 
 ```lua
-local last = #Categorizor.API.GetCategories() - 1 -- Miscellaneous stays after it
-Categorizor.API.SetCategoryPosition("junk", last)
+local last = #Songbook.API.GetCategories() - 1 -- Miscellaneous stays after it
+Songbook.API.SetCategoryPosition("junk", last)
 ```
 
 ### Put a category inside another
@@ -257,15 +257,15 @@ Categorizor.API.SetCategoryPosition("junk", last)
 Use this when the player drags a category onto another in your editor. It changes where the category is shown, not which items it takes.
 
 ```lua
-Categorizor.API.SetCategoryParent(myKey, "field_kit")
-Categorizor.API.SetCategoryParent(myKey, nil) -- back to the top
+Songbook.API.SetCategoryParent(myKey, "field_kit")
+Songbook.API.SetCategoryParent(myKey, nil) -- back to the top
 ```
 
 A category cannot go inside itself or inside one of its own categories.
 
 ### Bring over categories from another addon
 
-Use this once, when your addon had its own categories and now uses Categorizor's. Read your own saved data and put each category in this shape:
+Use this once, when your addon had its own categories and now uses Songbook's. Read your own saved data and put each category in this shape:
 
 | Field | Meaning |
 |---|---|
@@ -275,14 +275,14 @@ Use this once, when your addon had its own categories and now uses Categorizor's
 | `items` | item ids to put in this category by hand (optional) |
 | `parent` | key or name of the category to put it inside (optional) |
 
-A name the player already has is merged into that category. If any entry is bad (a name over 40 characters, or a rule Categorizor does not know), nothing is imported, and the message lists every bad entry so you can fix them all at once. Each `source` imports once: calling again with the same source returns nil and a message, so it is safe to run at every login. Listeners are called once, at the end.
+A name the player already has is merged into that category. If any entry is bad (a name over 40 characters, or a rule Songbook does not know), nothing is imported, and the message lists every bad entry so you can fix them all at once. Each `source` imports once: calling again with the same source returns nil and a message, so it is safe to run at every login. Listeners are called once, at the end.
 
 ```lua
 local list = {}
 for _, old in ipairs(MyAddonDB.categories) do
     table.insert(list, { name = old.name, icon = old.icon, items = old.itemIDs })
 end
-Categorizor.API.AddCategories("MyAddon", list)
+Songbook.API.AddCategories("MyAddon", list)
 ```
 
 ## Built-in keys
@@ -293,6 +293,6 @@ Built-in categories can be renamed, given a new icon and given a rule, but not d
 
 ## Versioning
 
-`Categorizor.VERSION` goes up only for a change that would break your addon. Calls and keys stay as they are; new built-in categories and rule conditions may be added.
+`Songbook.VERSION` goes up only for a change that would break your addon. Calls and keys stay as they are; new built-in categories and rule conditions may be added.
 
 Back to the [README](../README.md).

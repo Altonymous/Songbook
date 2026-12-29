@@ -54,11 +54,11 @@ C_QuestLog = { IsQuestFlaggedCompleted = function(id) return id == 43 end }
 ItemLocation = { CreateFromBagAndSlot = function(_, bag, slot) return { bag = bag, slot = slot } end }
 
 local ns = {}
-for _, file in ipairs({ "Lists.lua", "Logic.lua", "Core.lua" }) do assert(loadfile(file))("Categorizor", ns) end
+for _, file in ipairs({ "Lists.lua", "Logic.lua", "Core.lua" }) do assert(loadfile(file))("Songbook", ns) end
 fire("PLAYER_LOGIN")
 
-local API = Categorizor and Categorizor.API
-check(API and CategorizorDB and CategorizorDB.version == 2, "the interface is published and saved data made at login")
+local API = Songbook and Songbook.API
+check(API and SongbookDB and SongbookDB.version == 2, "the interface is published and saved data made at login")
 
 local key, name = API.GetItemCategory(6256)
 check(key == "tackle" and name == "Tackle", "a fishing pole is in Tackle by default")
@@ -138,11 +138,11 @@ count = #heard
 API.AddCategory("Quiet")
 check(#heard == count, "a removed listener hears nothing")
 
-SlashCmdList.CATEGORIZOR("test 9999")
+SlashCmdList.SONGBOOK("test 9999")
 check(printed[#printed]:find("Junk", 1, true), "the test command names the category: " .. tostring(printed[#printed]))
-SlashCmdList.CATEGORIZOR("list")
+SlashCmdList.SONGBOOK("list")
 check(#printed > 5, "list prints the categories")
-SlashCmdList.CATEGORIZOR("debug")
+SlashCmdList.SONGBOOK("debug")
 check(printed[#printed]:find("listeners", 1, true), "debug prints counts")
 
 io.write(fails == 0 and "ok\n" or (fails .. " failures\n"))

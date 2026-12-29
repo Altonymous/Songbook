@@ -1,4 +1,4 @@
-# Categorizor
+# Songbook
 
 A shared item-category library for World of Warcraft addons. Bag, vendor and auction addons ask it which category an item is in, so they all show the same categories and the player sets them up once.
 
@@ -19,7 +19,7 @@ WoW Forever (Interface 16001) · no dependencies · version 1.0
 ## Where to go next
 
 - **Seeing which categories come built in**: [docs/default-categories.md](docs/default-categories.md)
-- **Writing an addon that uses Categorizor**: [docs/addon-developers.md](docs/addon-developers.md)
-- **Working on Categorizor itself**: [docs/contributing.md](docs/contributing.md)
+- **Writing an addon that uses Songbook**: [docs/addon-developers.md](docs/addon-developers.md)
+- **Working on Songbook itself**: [docs/contributing.md](docs/contributing.md)
 
 Changes: [CHANGELOG.md](CHANGELOG.md)

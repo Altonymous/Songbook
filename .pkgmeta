@@ -1,4 +1,4 @@
-package-as: Categorizor
+package-as: Songbook
 
 manual-changelog:
   filename: CHANGELOG.md

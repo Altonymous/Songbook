@@ -1,17 +1,17 @@
-# Working on Categorizor
+# Working on Songbook
 
 ## Repository layout
 
 ```
-Categorizor/
-├── Categorizor.toc      load order and metadata; SavedVariables: CategorizorDB
+Songbook/
+├── Songbook.toc         load order and metadata; SavedVariables: SongbookDB
 ├── Lists.lua            item lists for the defaults the game has no flag for (loads first)
 ├── Logic.lua            all category rules, pure Lua, no game calls
-├── Core.lua             Categorizor.API, item data from the game, notifications, /categorizor
+├── Core.lua             Songbook.API, item data from the game, notifications, /songbook
 ├── README.md            what it is, links to the role docs
 ├── CHANGELOG.md         changes per version, for players and addon authors
 ├── docs/
-│   ├── addon-developers.md   using Categorizor from another addon
+│   ├── addon-developers.md   using Songbook from another addon
 │   └── contributing.md       this file
 └── tests/
     ├── test_logic.lua   tests for Logic.lua
@@ -20,7 +20,7 @@ Categorizor/
 
 - `Logic.lua`: Every decision lives here, so it can be tested without the game. Takes the saved table as its first argument.
 - `Core.lua`: Only glue: reads item data with `C_Item`, wraps each `Logic` call, sends notifications.
-- `_forever_/WTF/Account/*/SavedVariables/Categorizor.lua`: The player's saved categories (`CategorizorDB`), written on logout or `/reload`.
+- `_forever_/WTF/Account/*/SavedVariables/Songbook.lua`: The player's saved categories (`SongbookDB`), written on logout or `/reload`.
 - `Lists.lua`: Item lists for Camp, Tackle, Lures, Tools and Reputation, one item per line with its name.
 - What the game loads: Only the files the TOC lists: `Lists.lua`, `Logic.lua`, `Core.lua`. Docs and tests are ignored by the game.
 
@@ -28,9 +28,9 @@ Categorizor/
 
 Players put any item in any category in game, by hand. To make an item part of a default for everyone:
 
-1. Find its id: `/categorizor test <item link>` shows where it goes now; the id is the number after `item:` in the link.
+1. Find its id: `/songbook test <item link>` shows where it goes now; the id is the number after `item:` in the link.
 2. Add a line to the right list in `Lists.lua`: the id, then `-- ` and its name.
-3. Add it under **Unreleased** in `CHANGELOG.md`, and raise the patch number of `## Version` in `Categorizor.toc` (1.0 to 1.0.1, then 1.0.2).
+3. Add it under **Unreleased** in `CHANGELOG.md`, and raise the patch number of `## Version` in `Songbook.toc` (1.0 to 1.0.1, then 1.0.2).
 4. Run the tests.
 
 ## Run the tests
@@ -43,9 +43,9 @@ lua5.4 tests/test_logic.lua && lua5.4 tests/smoke.lua
 
 This folder is the game's AddOns folder: edit, then `/reload` in game (full restart the first time).
 
-- `/categorizor debug`: version, category count, hand-placed items, listeners, items still loading
-- `/categorizor test <item>`: where an item goes
-- `/categorizor`: every category with its key
+- `/songbook debug`: version, category count, hand-placed items, listeners, items still loading
+- `/songbook test <item>`: where an item goes
+- `/songbook`: every category with its key
 
 ## Changes
 

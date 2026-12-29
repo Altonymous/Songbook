@@ -1,7 +1,7 @@
 local _, ns = ...
 
 -- Items the game gives no flag for, listed by hand for the default categories. One item per line: id, then its name.
--- To add one, put a line in the right list, add it to CHANGELOG.md and raise the patch version in Categorizor.toc.
+-- To add one, put a line in the right list, add it to CHANGELOG.md and raise the patch version in Songbook.toc.
 ns.Lists = {
     -- Camp: the Hearthstone, and camp pieces (from EllesmereUI Bags' camp list).
     camp = {

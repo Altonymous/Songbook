@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1 (2026-12-29)
+
+**Changed**
+- Renamed from Categorizor to Songbook. The slash command is now `/songbook`, the interface is `Songbook.API`, and addons depend on `Songbook`.
+
 ## 1.0.1 (2026-12-29)
 
 **Changed**

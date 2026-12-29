@@ -1,6 +1,6 @@
 # Default categories
 
-Categorizor comes with these categories. They work with no setup, in every addon that uses Categorizor.
+Songbook comes with these categories. They work with no setup, in every addon that uses Songbook.
 
 Categories can hold other categories. Selecting a parent, such as Field Kit, shows the items of every category inside it.
 

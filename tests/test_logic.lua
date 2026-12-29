@@ -1,6 +1,6 @@
 local ns = {}
-assert(loadfile("Lists.lua"))("Categorizor", ns)
-assert(loadfile("Logic.lua"))("Categorizor", ns)
+assert(loadfile("Lists.lua"))("Songbook", ns)
+assert(loadfile("Logic.lua"))("Songbook", ns)
 local L = ns.Logic
 local fails = 0
 local function eq(a, b, msg)

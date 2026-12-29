@@ -4,15 +4,15 @@ local Logic = ns.Logic
 local listeners = {}
 local waiting, missing = {}, {}
 local API = {}
-Categorizor = { API = API, VERSION = 1 }
+Songbook = { API = API, VERSION = 1 }
 
 -- The categorization order is cached for a bag window asking about many items in one refresh; every change to the
 -- categories goes through categoryChange, which clears it.
 local filled, order
 local function db()
-    if CategorizorDB == nil or CategorizorDB ~= filled then
-        CategorizorDB = Logic.fill(CategorizorDB)
-        filled, order = CategorizorDB, nil
+    if SongbookDB == nil or SongbookDB ~= filled then
+        SongbookDB = Logic.fill(SongbookDB)
+        filled, order = SongbookDB, nil
     end
     return filled
 end
@@ -154,7 +154,7 @@ f:SetScript("OnEvent", function(_, event, itemID, success)
     end
 end)
 
-local function say(text) print("|cff66ccffCategorizor:|r " .. text) end
+local function say(text) print("|cff66ccffSongbook:|r " .. text) end
 
 local function count(t)
     local n = 0
@@ -162,8 +162,8 @@ local function count(t)
     return n
 end
 
-SLASH_CATEGORIZOR1 = "/categorizor"
-SlashCmdList.CATEGORIZOR = function(input)
+SLASH_SONGBOOK1 = "/songbook"
+SlashCmdList.SONGBOOK = function(input)
     local cmd, rest = (input or ""):match("^%s*(%S*)%s*(.-)%s*$")
     cmd = cmd:lower()
     if cmd == "list" or cmd == "" then
@@ -174,7 +174,7 @@ SlashCmdList.CATEGORIZOR = function(input)
         say(name and ("%s is in %s."):format(rest, name) or (rest .. " is still loading; ask again in a moment."))
     elseif cmd == "debug" then
         say(("version %d, %d categories, %d items put in by hand, %d listeners, %d items loading."):format(
-            Categorizor.VERSION, #API.GetCategories(), count(db().pinned), #listeners, count(waiting)))
+            Songbook.VERSION, #API.GetCategories(), count(db().pinned), #listeners, count(waiting)))
     else
         say("Commands: list, test <item>, debug.")
     end
