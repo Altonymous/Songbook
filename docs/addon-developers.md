@@ -265,7 +265,7 @@ A category cannot go inside itself or inside one of its own categories.
 
 ### Bring over categories from another addon
 
-Use this once, when your addon had its own categories and now uses Songbook's. Read your own saved data and put each category in this shape:
+Use this once, when your addon had its own categories and now uses Songbook's. EllesmereUI Bags categories need no call: Songbook brings them over itself. Read your own saved data and put each category in this shape:
 
 | Field | Meaning |
 |---|---|

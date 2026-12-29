@@ -7,6 +7,7 @@ Songbook/
 ├── Songbook.toc         load order and metadata; SavedVariables: SongbookDB
 ├── Lists.lua            item lists for the defaults the game has no flag for (loads first)
 ├── Logic.lua            all category rules, pure Lua, no game calls
+├── Import.lua           turns EllesmereUI Bags categories into an import list, pure Lua
 ├── Core.lua             Songbook.API, item data from the game, notifications, /songbook
 ├── README.md            what it is, links to the role docs
 ├── CHANGELOG.md         changes per version, for players and addon authors
@@ -15,14 +16,16 @@ Songbook/
 │   └── contributing.md       this file
 └── tests/
     ├── test_logic.lua   tests for Logic.lua
-    └── smoke.lua        loads both files with stubbed game functions and drives the API
+    ├── test_import.lua  tests for Import.lua
+    └── smoke.lua        loads the addon with stubbed game functions and drives the API
 ```
 
 - `Logic.lua`: Every decision lives here, so it can be tested without the game. Takes the saved table as its first argument.
+- `Import.lua`: Reads EllesmereUI's category manager and converts its categories and rules. Core runs it once at login when EllesmereUI Bags is installed.
 - `Core.lua`: Only glue: reads item data with `C_Item`, wraps each `Logic` call, sends notifications.
 - `_forever_/WTF/Account/*/SavedVariables/Songbook.lua`: The player's saved categories (`SongbookDB`), written on logout or `/reload`.
 - `Lists.lua`: Item lists for Camp, Tackle, Lures, Tools and Reputation, one item per line with its name.
-- What the game loads: Only the files the TOC lists: `Lists.lua`, `Logic.lua`, `Core.lua`. Docs and tests are ignored by the game.
+- What the game loads: Only the files the TOC lists: `Lists.lua`, `Logic.lua`, `Import.lua`, `Core.lua`. Docs and tests are ignored by the game.
 
 ## Add an item to a default list
 
@@ -36,7 +39,7 @@ Players put any item in any category in game, by hand. To make an item part of a
 ## Run the tests
 
 ```sh
-lua5.4 tests/test_logic.lua && lua5.4 tests/smoke.lua
+luajit tests/test_logic.lua && luajit tests/test_import.lua && luajit tests/smoke.lua
 ```
 
 ## Try it in the game

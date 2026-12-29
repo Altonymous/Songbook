@@ -53,12 +53,29 @@ end }
 C_QuestLog = { IsQuestFlaggedCompleted = function(id) return id == 43 end }
 ItemLocation = { CreateFromBagAndSlot = function(_, bag, slot) return { bag = bag, slot = slot } end }
 
+items[4] = { name = "Odd Trinket", class = 15, sub = 4, quality = 1, ilvl = 1, bind = 0 }
+C_Timer = { After = function() end }
+_G.EUI_CategoryManager = {
+    GetCategories = function()
+        return { { _defaultName = "Camp Items", name = "Camp Items" },
+            { _defaultName = "user:1", name = "Fishing Spots", icon = 136245, isUserCreated = true } }
+    end,
+    RuleSet = function(_, key) if key == "user:1" then return { all = { classID = 17 } } end end,
+    AssignedItems = function(_, key) if key == "Camp Items" then return { 4 } end return {} end,
+}
+
 local ns = {}
-for _, file in ipairs({ "Lists.lua", "Logic.lua", "Core.lua" }) do assert(loadfile(file))("Songbook", ns) end
+for _, file in ipairs({ "Lists.lua", "Logic.lua", "Import.lua", "Core.lua" }) do assert(loadfile(file))("Songbook", ns) end
 fire("PLAYER_LOGIN")
 
 local API = Songbook and Songbook.API
 check(API and SongbookDB and SongbookDB.version == 2, "the interface is published and saved data made at login")
+check(SongbookDB.imported.EllesmereUI, "EllesmereUI Bags categories are brought over at login")
+check(API.GetItemCategory(4) == "camp", "an item placed by hand in EllesmereUI's Camp Items lands in Camp")
+local spots
+for _, c in ipairs(API.GetCategories()) do if c.name == "Fishing Spots" then spots = c end end
+check(spots and API.GetCategoryRule(spots.key).classID == 17, "a player's own category comes over with its rule")
+check(printed[#printed]:find("EllesmereUI", 1, true), "the player is told")
 
 local key, name = API.GetItemCategory(6256)
 check(key == "tackle" and name == "Tackle", "a fishing pole is in Tackle by default")

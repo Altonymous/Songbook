@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+**Added**
+- At first login Songbook brings over EllesmereUI Bags categories, their rules and hand-placed items. Addons no longer do this themselves.
+
 ## 1.1 (2026-12-29)
 
 **Changed**

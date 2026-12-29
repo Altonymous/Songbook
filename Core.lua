@@ -139,13 +139,44 @@ function API.RemoveListener(fn)
     end
 end
 
+local function say(text) print("|cff66ccffSongbook:|r " .. text) end
+
+local ELLESMERE = "EllesmereUI"
+
+-- Each source imports once, so an item whose data has not arrived would be judged wrongly for good;
+-- the import waits for it a few times first.
+local function importEllesmere(triesLeft)
+    if db().imported[ELLESMERE] then return end
+    local raw = ns.Import.readEllesmere(_G.EUI_CategoryManager)
+    if not raw then return end
+    local pending = false
+    local list, lost = ns.Import.ellesmere(raw, API.GetCategories(), function(id)
+        local key = API.GetItemCategory(id)
+        if key == nil then pending = true end
+        return key
+    end)
+    if pending and triesLeft > 0 then
+        C_Timer.After(2, function() importEllesmere(triesLeft - 1) end)
+        return
+    end
+    local added, message = API.AddCategories(ELLESMERE, list)
+    if not added then
+        say(tostring(message))
+    elseif #list > 0 then
+        local moved = 0
+        for _, entry in ipairs(list) do moved = moved + #(entry.items or {}) end
+        say(("brought your EllesmereUI Bags categories over (%d items placed by hand)."):format(moved))
+        if #lost > 0 then say("set these rules again: " .. table.concat(lost, ", ")) end
+    end
+end
+
 local f = CreateFrame("Frame")
 f:RegisterEvent("PLAYER_LOGIN")
 f:RegisterEvent("GET_ITEM_INFO_RECEIVED")
 -- Taking, finishing or dropping a quest moves items between the quest categories.
 for _, event in ipairs({ "QUEST_ACCEPTED", "QUEST_TURNED_IN", "QUEST_REMOVED" }) do f:RegisterEvent(event) end
 f:SetScript("OnEvent", function(_, event, itemID, success)
-    if event == "PLAYER_LOGIN" then db() return end
+    if event == "PLAYER_LOGIN" then db() importEllesmere(5) return end
     if event ~= "GET_ITEM_INFO_RECEIVED" then notify() return end
     if waiting[itemID] then
         waiting[itemID] = nil
@@ -153,8 +184,6 @@ f:SetScript("OnEvent", function(_, event, itemID, success)
         notify(itemID)
     end
 end)
-
-local function say(text) print("|cff66ccffSongbook:|r " .. text) end
 
 local function count(t)
     local n = 0

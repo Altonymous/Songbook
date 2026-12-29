@@ -2,7 +2,7 @@
 
 A shared item-category library for World of Warcraft addons. Bag, vendor and auction addons ask it which category an item is in, so they all show the same categories and the player sets them up once.
 
-WoW Forever (Interface 16001) · no dependencies · version 1.0
+WoW Forever (Interface 16001) · no dependencies · version 1.2
 
 ## What it does
 
@@ -10,6 +10,7 @@ WoW Forever (Interface 16001) · no dependencies · version 1.0
 - Lets the player make categories, nest them inside each other, put items in them by hand, and give each category a rule (quality, type, equip slot, binding, expansion, name, item level).
 - Keeps the player's categories in one place, account-wide, so every addon gives the same answer.
 - Tells other addons when the player changes a category.
+- Brings over the player's EllesmereUI Bags categories, rules and hand-placed items once, at first login.
 
 ## What it does not do
 
