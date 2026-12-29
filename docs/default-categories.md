@@ -32,7 +32,7 @@ Categories can hold other categories. Selecting a parent, such as Field Kit, sho
 | &nbsp;&nbsp;&nbsp;&nbsp;Quest Starters | `quest_starters` | items that begin a quest you have not taken yet (needs bag and slot) | 2nd | `INV_Misc_Note_06` |
 | &nbsp;&nbsp;&nbsp;&nbsp;Usable | `quest_usable` | quest items with a Use: effect | 3rd | `INV_Misc_Book_08` |
 | &nbsp;&nbsp;&nbsp;&nbsp;In Progress | `quest_in_progress` | every other quest item (filed as a quest item, or bound as one) | 4th | `INV_Misc_Note_03` |
-| &nbsp;&nbsp;&nbsp;&nbsp;Completed | `quest_completed` | items that begin a quest you have already done (needs bag and slot) | 5th | `INV_Misc_Note_02` |
+| &nbsp;&nbsp;&nbsp;&nbsp;Completed | `quest_completed` | items that begin a quest you have already done (needs bag and slot), and items with only a hand-in left | 5th | `INV_Misc_Note_02` |
 | Keys | `keys` | keys | 23rd | `INV_Misc_Key_03` |
 | Reputation | `reputation` | items you hand in for reputation | 24th | 442743 |
 | Miscellaneous | `miscellaneous` | everything no other category takes | last | 5524917 |

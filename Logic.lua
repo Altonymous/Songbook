@@ -9,8 +9,8 @@ local function set(ids)
 end
 
 local LISTS = ns.Lists
-local CAMP, TACKLE, LURES, TOOLS, IMBUES, FOOD, REPUTATION =
-    set(LISTS.camp), set(LISTS.tackle), set(LISTS.lures), set(LISTS.tools), set(LISTS.imbues), set(LISTS.food), set(LISTS.reputation)
+local CAMP, TACKLE, LURES, TOOLS, IMBUES, FOOD, COMPLETED, REPUTATION =
+    set(LISTS.camp), set(LISTS.tackle), set(LISTS.lures), set(LISTS.tools), set(LISTS.imbues), set(LISTS.food), set(LISTS.completed), set(LISTS.reputation)
 
 -- Classic icon paths, there since launch. Newer file ids (EllesmereUI's 75xxxxx ones) are missing on Forever.
 local ICONS = "Interface\\Icons\\"
@@ -40,7 +40,7 @@ Logic.BUILTIN = {
     { key = "quest_in_progress", name = "In Progress", icon = ICONS .. "INV_Misc_Note_03", parent = "quests", early = true,
         test = function(info, slot) return questItem(info, slot) and not questDone(slot) end },
     { key = "quest_completed", name = "Completed", icon = ICONS .. "INV_Misc_Note_02", parent = "quests", early = true,
-        test = function(_, slot) return questDone(slot) end },
+        items = COMPLETED, test = function(_, slot) return questDone(slot) end },
     { key = "field_kit", name = "Field Kit", icon = ICONS .. "inv_first_aid_70_medicalkit" },
     { key = "fishing", name = "Fishing", icon = ICONS .. "inv_fishingpole_01" },
     { key = "professions", name = "Professions", icon = ICONS .. "Trade_BlackSmithing" },

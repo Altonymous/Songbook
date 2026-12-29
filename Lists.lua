@@ -113,6 +113,12 @@ ns.Lists = {
         21241, -- Winter Veil Eggnog
     },
 
+    -- Completed: items with nothing left to do but hand them in, that the game files as something else.
+    completed = {
+        215817, -- Demons and You (Undercity)
+        215683, -- Geomancy: The Stone-Cold Truth (Undercity)
+    },
+
     -- Reputation: items handed in for reputation.
     reputation = {
         254432, -- Carved Centaur Totem (Gelkis and Magram Clan Centaur)

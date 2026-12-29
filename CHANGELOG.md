@@ -4,6 +4,7 @@
 
 **Changed**
 - Reputation: Al'Aketh Cultist's Ear
+- Completed: Demons and You, Geomancy: The Stone-Cold Truth
 
 ## 1.0 (2026-12-29)
 
