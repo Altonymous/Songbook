@@ -9,7 +9,7 @@ Categories can hold other categories. Selecting a parent, such as Field Kit, sho
 | Junk | `junk` | grey items | 1st | 877477 (pet goat) |
 | **Field Kit** | `field_kit` | the items of Camp, Reagents, Potions, Food, Elixirs, Flasks, Scrolls and Imbues | | `inv_first_aid_70_medicalkit` |
 | &nbsp;&nbsp;&nbsp;&nbsp;Camp | `camp` | the Hearthstone and camp pieces: Camp Tent, Campfire Kits, Fishing Hut and the other camp builds | 6th | `ui_campcollection` |
-| &nbsp;&nbsp;&nbsp;&nbsp;Reagents | `reagents` | reagents, including class reagents the game files under Miscellaneous (Maple Seed) | 16th | `INV_Misc_Dust_02` |
+| &nbsp;&nbsp;&nbsp;&nbsp;Reagents | `reagents` | reagents, including class reagents the game files under Miscellaneous (Maple Seed) | 16th | 133944 (Maple Seed) |
 | &nbsp;&nbsp;&nbsp;&nbsp;Potions | `potions` | every other consumable: potions, bandages, explosives | 15th | `inv_potion_131` |
 | &nbsp;&nbsp;&nbsp;&nbsp;Food | `food` | food and drink | 14th | 133899 |
 | &nbsp;&nbsp;&nbsp;&nbsp;Elixirs | `elixirs` | elixirs | 10th | `INV_Potion_97` |

@@ -5,6 +5,9 @@
 **Fixed**
 - Class reagents the game files under Miscellaneous, such as Maple Seed, go to Reagents.
 
+**Changed**
+- Reagents icon: Maple Seed.
+
 ## 1.3.1 (2026-12-29)
 
 **Fixed**
