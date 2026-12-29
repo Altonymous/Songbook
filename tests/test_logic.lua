@@ -224,6 +224,8 @@ do
     eq(L.isInside(d, "fishing", "tackle"), false, "a parent is not inside its child")
     eq(L.isInside(d, "tackle", "equipment"), false, "nor inside another branch")
     eq(L.isInside(d, nil, "fishing"), false, "no key, not inside")
+    eq(L.isInside(d, "gone:1", "fishing"), false, "a key Songbook does not know is not inside")
+    eq(L.isInside(d, "tackle", "gone:1"), false, "nor is anything inside one")
     local key = L.create(d, "Bobbers")
     L.setParent(d, key, "tackle")
     eq(L.isInside(d, key, "fishing"), true, "two levels down still counts")
