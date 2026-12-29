@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3 (2026-12-29)
 
 **Added**
 - `Songbook.API.IsInside(key, parentKey)`: whether a category sits inside another, at any depth.
