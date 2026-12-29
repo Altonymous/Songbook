@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0 (2026-12-29)
 
 **Added**
 - Every item gets one category out of the box, from a nested default set: Junk, Quests (Quest Starters, Usable, In Progress, Completed), Field Kit (Camp, Reagents, Potions, Food, Elixirs, Flasks, Scrolls, Imbues (with a list of weapon oils and stones)), Fishing (Tackle, Lures), Professions (Materials, Tools, Recipes), Equipment (Weapons, Armor, Trinkets), Containers, Keys, Reputation, Miscellaneous

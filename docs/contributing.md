@@ -30,7 +30,7 @@ Players put any item in any category in game, by hand. To make an item part of a
 
 1. Find its id: `/categorizor test <item link>` shows where it goes now; the id is the number after `item:` in the link.
 2. Add a line to the right list in `Lists.lua`: the id, then `-- ` and its name.
-3. Add it under **Unreleased** in `CHANGELOG.md`, and raise the patch number of `## Version` in `Categorizor.toc` (0.1 to 0.1.1, then 0.1.2).
+3. Add it under **Unreleased** in `CHANGELOG.md`, and raise the patch number of `## Version` in `Categorizor.toc` (1.0 to 1.0.1, then 1.0.2).
 4. Run the tests.
 
 ## Run the tests

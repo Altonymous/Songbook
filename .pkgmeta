@@ -1,0 +1,13 @@
+package-as: Categorizor
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+
+ignore:
+  - tests
+  - docs
+  - release
+  - tools
+  - mockups
+  - README.md

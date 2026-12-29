@@ -2,7 +2,7 @@
 
 A shared item-category library for World of Warcraft addons. Bag, vendor and auction addons ask it which category an item is in, so they all show the same categories and the player sets them up once.
 
-WoW Forever (Interface 16001) · no dependencies · version 0.1
+WoW Forever (Interface 16001) · no dependencies · version 1.0
 
 ## What it does
 
