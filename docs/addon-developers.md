@@ -30,6 +30,7 @@ Most addons need only `GetItemCategory`, `GetCategories` and `AddListener`. The 
 | Call | Use it when | Returns |
 |---|---|---|
 | [`GetCategories()`](#fill-a-move-to-category-menu) | You list the categories | key, name, icon, builtin, parent of each |
+| [`IsInside(key, parentKey)`](#show-a-parents-items-with-its-categories-items) | You need to know if a category sits inside another, at any depth; a category counts as inside itself | true or false |
 | [`AddCategory(name, icon)`](#make-a-category-that-collects-items-by-rule) | The player makes a category | key, or nil and a message |
 | `RemoveCategory(key)` | The player deletes one of theirs; categories inside it move up a level | ok, or false and a message |
 | `SetCategoryName(key, name)` | The player renames one | ok, or false and a message |
@@ -160,22 +161,11 @@ end
 
 ### Show a parent's items with its categories' items
 
-Use this when the player selects a parent, such as Fishing, and you list everything inside it. Each category in `GetCategories` names its `parent` (nil at the top).
+Use this when the player selects a parent, such as Fishing, and you list everything inside it, including Tackle and Lures.
 
 ```lua
-local parentOf = {}
-for _, category in ipairs(Songbook.API.GetCategories()) do parentOf[category.key] = category.parent end
-
-local function isInside(key, parentKey)
-    while key do
-        if key == parentKey then return true end
-        key = parentOf[key]
-    end
-    return false
-end
-
 for _, item in ipairs(MyBagWindow:Items()) do
-    if isInside(Songbook.API.GetItemCategory(item.link, item.bag, item.slot), selectedKey) then
+    if Songbook.API.IsInside(Songbook.API.GetItemCategory(item.link, item.bag, item.slot), selectedKey) then
         MyBagWindow:DrawItem(item)
     end
 end

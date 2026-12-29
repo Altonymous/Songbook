@@ -117,6 +117,8 @@ function API.GetCategoryItems(key) return Logic.pinnedItems(db(), key) end
 
 function API.GetCategories() return Logic.list(db()) end
 
+function API.IsInside(key, parentKey) return Logic.isInside(db(), key, parentKey) end
+
 API.AddCategory = categoryChange(Logic.create)
 API.RemoveCategory = categoryChange(Logic.delete)
 API.SetCategoryName = categoryChange(Logic.rename)

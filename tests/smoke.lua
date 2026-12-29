@@ -157,6 +157,7 @@ check(#heard == count, "a removed listener hears nothing")
 
 SlashCmdList.SONGBOOK("test 9999")
 check(printed[#printed]:find("Junk", 1, true), "the test command names the category: " .. tostring(printed[#printed]))
+check(API.IsInside("tackle", "fishing") and not API.IsInside("fishing", "tackle"), "IsInside follows the parents")
 SlashCmdList.SONGBOOK("list")
 check(#printed > 5, "list prints the categories")
 SlashCmdList.SONGBOOK("debug")

@@ -123,6 +123,16 @@ function Logic.parent(db, key)
     return byKey[key] and byKey[key].parent or nil
 end
 
+-- A category counts as inside itself, so a bag window showing the picked category's items needs one test.
+function Logic.isInside(db, key, parentKey)
+    if key == nil or parentKey == nil then return false end
+    while key do
+        if key == parentKey then return true end
+        key = Logic.parent(db, key)
+    end
+    return false
+end
+
 function Logic.icon(db, key)
     return db.icons[key] or (db.custom[key] and db.custom[key].icon) or (byKey[key] and byKey[key].icon) or nil
 end

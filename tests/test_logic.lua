@@ -216,5 +216,20 @@ eq(L.itemID("|cffffffff|Hitem:6256::::::::|h[Fishing Pole]|h|r"), 6256, "link")
 eq(L.itemID("6256"), 6256, "numeric string")
 eq(L.itemID("nonsense"), nil, "no id")
 
+-- IsInside: a category, its parent and further up
+do
+    local d = db()
+    eq(L.isInside(d, "tackle", "fishing"), true, "Tackle is inside Fishing")
+    eq(L.isInside(d, "tackle", "tackle"), true, "a category is inside itself")
+    eq(L.isInside(d, "fishing", "tackle"), false, "a parent is not inside its child")
+    eq(L.isInside(d, "tackle", "equipment"), false, "nor inside another branch")
+    eq(L.isInside(d, nil, "fishing"), false, "no key, not inside")
+    local key = L.create(d, "Bobbers")
+    L.setParent(d, key, "tackle")
+    eq(L.isInside(d, key, "fishing"), true, "two levels down still counts")
+    L.setParent(d, "tackle", nil)
+    eq(L.isInside(d, key, "fishing"), false, "moving Tackle to the top takes its categories with it")
+end
+
 print(fails == 0 and "ok" or (fails .. " failures"))
 os.exit(fails == 0 and 0 or 1)
