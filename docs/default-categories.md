@@ -6,7 +6,7 @@ Categories can hold other categories. Selecting a parent, such as Field Kit, sho
 
 | Category | Key | Takes | Priority | Icon |
 |---|---|---|---|---|
-| Junk | `junk` | grey items | 1st | 877477 (`inv_pet_goat`) |
+| Junk | `junk` | grey items | 1st | 877477 (pet goat) |
 | **Field Kit** | `field_kit` | the items of Camp, Reagents, Potions, Food, Elixirs, Flasks, Scrolls and Imbues | | `inv_first_aid_70_medicalkit` |
 | &nbsp;&nbsp;&nbsp;&nbsp;Camp | `camp` | the Hearthstone and camp pieces: Camp Tent, Campfire Kits, Fishing Hut and the other camp builds | 6th | `ui_campcollection` |
 | &nbsp;&nbsp;&nbsp;&nbsp;Reagents | `reagents` | reagents | 16th | `INV_Misc_Dust_02` |
