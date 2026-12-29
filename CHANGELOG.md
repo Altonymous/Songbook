@@ -1,0 +1,14 @@
+# Changelog
+
+## Unreleased
+
+**Added**
+- Every item gets one category out of the box, from a nested default set: Junk, Quests (Quest Starters, Usable, In Progress, Completed), Field Kit (Camp, Reagents, Potions, Food, Boosts, Imbues (with a list of weapon oils and stones)), Fishing (Tackle, Lures), Professions (Materials, Tools, Recipes), Equipment (Weapons, Armor, Trinkets), Containers, Keys, Reputation, Miscellaneous
+- Categories can hold other categories
+- Your own categories: create, rename, change icon, reorder, delete
+- Put an item in any category by hand, or send it back to automatic
+- A rule per category on quality, item class and subclass, equip slot, binding, expansion, name and item level
+- One category order shared by every addon
+- No guesses: an item whose data has not loaded yet gets no category until it loads, and addons are told when it does
+- Bring over categories from another addon in one call
+- A simple interface for other addons: ask an item's category, list the categories, hear about changes

@@ -1,0 +1,48 @@
+# Default categories
+
+Categorizor comes with these categories. They work with no setup, in every addon that uses Categorizor.
+
+Categories can hold other categories. Selecting a parent, such as Field Kit, shows the items of every category inside it.
+
+| Category | Key | Takes | Priority | Icon |
+|---|---|---|---|---|
+| Junk | `junk` | grey items | 1st | `inv_pet_-goat` |
+| **Field Kit** | `field_kit` | the items of Camp, Reagents, Potions, Food, Boosts and Imbues | | `ui_campcollection` |
+| &nbsp;&nbsp;&nbsp;&nbsp;Camp | `camp` | the Hearthstone and camp pieces: Camp Tent, Campfire Kits, Fishing Hut and the other camp builds | 6th | 135805 |
+| &nbsp;&nbsp;&nbsp;&nbsp;Reagents | `reagents` | reagents | 14th | `INV_Misc_Dust_02` |
+| &nbsp;&nbsp;&nbsp;&nbsp;Potions | `potions` | every other consumable: potions, bandages, explosives | 13th | `INV_Potion_51` |
+| &nbsp;&nbsp;&nbsp;&nbsp;Food | `food` | food and drink | 12th | `INV_Misc_Food_15` |
+| &nbsp;&nbsp;&nbsp;&nbsp;Boosts | `boosts` | elixirs, flasks and scrolls | 10th | `INV_Potion_97` |
+| &nbsp;&nbsp;&nbsp;&nbsp;Imbues | `imbues` | oils and stones: sharpening stones, weightstones, wizard and mana oils | 11th | `INV_Stone_SharpeningStone_01` |
+| **Fishing** | `fishing` | the items of Tackle and Lures | | `inv_fishingpole_01` |
+| &nbsp;&nbsp;&nbsp;&nbsp;Tackle | `tackle` | fishing poles, hats, boots, line and hook | 7th | 133152 |
+| &nbsp;&nbsp;&nbsp;&nbsp;Lures | `lures` | lures: Shiny Bauble, Nightcrawlers, Bright Baubles and the rest | 8th | `INV_Misc_Orb_03` |
+| **Professions** | `professions` | the items of Materials, Tools and Recipes | | `Trade_BlackSmithing` |
+| &nbsp;&nbsp;&nbsp;&nbsp;Materials | `materials` | trade goods: cloth, leather, ore, herbs | 15th | `INV_Fabric_Linen_01` |
+| &nbsp;&nbsp;&nbsp;&nbsp;Tools | `tools` | profession gear, plus Mining Pick, Skinning Knife, Blacksmith Hammer, Arclight Spanner, Flint and Tinder and the runed enchanting rods | 9th | `INV_Pick_02` |
+| &nbsp;&nbsp;&nbsp;&nbsp;Recipes | `recipes` | recipes, patterns and plans | 16th | `INV_Scroll_03` |
+| **Equipment** | `equipment` | the items of Weapons, Armor and Trinkets | | `achievement_bg_killflagcarriers_grabflag_capit` |
+| &nbsp;&nbsp;&nbsp;&nbsp;Weapons | `weapons` | weapons | 18th | `INV_Sword_04` |
+| &nbsp;&nbsp;&nbsp;&nbsp;Armor | `armor` | armor | 19th | `INV_Chest_Plate01` |
+| &nbsp;&nbsp;&nbsp;&nbsp;Trinkets | `trinkets` | trinkets | 17th | `INV_Jewelry_Talisman_01` |
+| Containers | `containers` | bags and quivers | 20th | `INV_Misc_Bag_07` |
+| **Quests** | `quests` | the items of Quest Starters, Usable, In Progress and Completed | | `ability_racial_returntocamp` |
+| &nbsp;&nbsp;&nbsp;&nbsp;Quest Starters | `quest_starters` | items that begin a quest you have not taken yet (needs bag and slot) | 2nd | `INV_Misc_Note_06` |
+| &nbsp;&nbsp;&nbsp;&nbsp;Usable | `quest_usable` | quest items with a Use: effect | 3rd | `INV_Misc_Book_08` |
+| &nbsp;&nbsp;&nbsp;&nbsp;In Progress | `quest_in_progress` | every other quest item (filed as a quest item, or bound as one) | 4th | `INV_Misc_Note_03` |
+| &nbsp;&nbsp;&nbsp;&nbsp;Completed | `quest_completed` | items that begin a quest you have already done (needs bag and slot) | 5th | `INV_Misc_Note_02` |
+| Keys | `keys` | keys | 21st | `INV_Misc_Key_03` |
+| Reputation | `reputation` | items you hand in for reputation | 22nd | 442743 |
+| Miscellaneous | `miscellaneous` | everything no other category takes | last | 5524917 |
+
+**Priority** is the categorization order: an item goes to the category with the highest priority that takes it. Each special case comes before the broader one that would otherwise take it: the quest categories before everything but Junk (some quest items are filed as consumables), Tackle before Weapons and Armor, Tools before Weapons, Lures before Imbues, Boosts, Imbues and Food before Potions, Trinkets before Armor, and Reputation just before Miscellaneous, so it only gets what nothing else takes. Parents take nothing themselves; they hold what their categories hold.
+
+Quest Starters and Completed need to know which copy of an item it is, so they work when an addon passes the bag and slot; asked about an item alone, those items go to In Progress. Taking or finishing a quest can move an item between the quest categories, and addons are told when that happens.
+
+The player's own categories come after Junk and the quest categories, before Camp, so their rules come before the defaults. They start at the top level, and can be put inside any category.
+
+An icon is a file id, an `Interface\Icons\` name, or a full texture path; the player can pick another.
+
+The player can change any of this: rename a default, give it a new icon, add a rule to it (a rule adds to what it already takes), move it in the categorization order, put it inside another category, or put a single item somewhere else by hand. Defaults cannot be deleted.
+
+Back to the [README](../README.md).

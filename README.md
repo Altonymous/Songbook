@@ -1,0 +1,25 @@
+# Categorizor
+
+A shared item-category library for World of Warcraft addons. Bag, vendor and auction addons ask it which category an item is in, so they all show the same categories and the player sets them up once.
+
+WoW Forever (Interface 16001) · no dependencies · version 0.1
+
+## What it does
+
+- Gives every item one category out of the box: Junk, Camp, Tackle, Weapons and the other [defaults](docs/default-categories.md), or one of the player's own.
+- Lets the player make categories, nest them inside each other, put items in them by hand, and give each category a rule (quality, type, equip slot, binding, expansion, name, item level).
+- Keeps the player's categories in one place, account-wide, so every addon gives the same answer.
+- Tells other addons when the player changes a category.
+
+## What it does not do
+
+- It draws nothing and decides nothing about display: no window, no display order, no colors or hiding. Players see their categories through an addon that uses it, such as the Going for a Song bag window.
+- It does not move, sell or sort items in the bags.
+
+## Where to go next
+
+- **Seeing which categories come built in**: [docs/default-categories.md](docs/default-categories.md)
+- **Writing an addon that uses Categorizor**: [docs/addon-developers.md](docs/addon-developers.md)
+- **Working on Categorizor itself**: [docs/contributing.md](docs/contributing.md)
+
+Changes: [CHANGELOG.md](CHANGELOG.md)

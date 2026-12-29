@@ -1,0 +1,54 @@
+# Working on Categorizor
+
+## Repository layout
+
+```
+Categorizor/
+├── Categorizor.toc      load order and metadata; SavedVariables: CategorizorDB
+├── Lists.lua            item lists for the defaults the game has no flag for (loads first)
+├── Logic.lua            all category rules, pure Lua, no game calls
+├── Core.lua             Categorizor.API, item data from the game, notifications, /categorizor
+├── README.md            what it is, links to the role docs
+├── CHANGELOG.md         changes per version, for players and addon authors
+├── docs/
+│   ├── addon-developers.md   using Categorizor from another addon
+│   └── contributing.md       this file
+└── tests/
+    ├── test_logic.lua   tests for Logic.lua
+    └── smoke.lua        loads both files with stubbed game functions and drives the API
+```
+
+- `Logic.lua`: Every decision lives here, so it can be tested without the game. Takes the saved table as its first argument.
+- `Core.lua`: Only glue: reads item data with `C_Item`, wraps each `Logic` call, sends notifications.
+- `_forever_/WTF/Account/*/SavedVariables/Categorizor.lua`: The player's saved categories (`CategorizorDB`), written on logout or `/reload`.
+- `Lists.lua`: Item lists for Camp, Tackle, Lures, Tools and Reputation, one item per line with its name.
+- What the game loads: Only the files the TOC lists: `Lists.lua`, `Logic.lua`, `Core.lua`. Docs and tests are ignored by the game.
+
+## Add an item to a default list
+
+Players put any item in any category in game, by hand. To make an item part of a default for everyone:
+
+1. Find its id: `/categorizor test <item link>` shows where it goes now; the id is the number after `item:` in the link.
+2. Add a line to the right list in `Lists.lua`: the id, then `-- ` and its name.
+3. Add it under **Unreleased** in `CHANGELOG.md`, and raise the patch number of `## Version` in `Categorizor.toc` (0.1 to 0.1.1, then 0.1.2).
+4. Run the tests.
+
+## Run the tests
+
+```sh
+lua5.4 tests/test_logic.lua && lua5.4 tests/smoke.lua
+```
+
+## Try it in the game
+
+This folder is the game's AddOns folder: edit, then `/reload` in game (full restart the first time).
+
+- `/categorizor debug`: version, category count, hand-placed items, listeners, items still loading
+- `/categorizor test <item>`: where an item goes
+- `/categorizor`: every category with its key
+
+## Changes
+
+Record every change for players and addon authors in [CHANGELOG.md](../CHANGELOG.md).
+
+Back to the [README](../README.md).
