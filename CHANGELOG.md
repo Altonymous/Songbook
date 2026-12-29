@@ -3,7 +3,7 @@
 ## Unreleased
 
 **Added**
-- Every item gets one category out of the box, from a nested default set: Junk, Quests (Quest Starters, Usable, In Progress, Completed), Field Kit (Camp, Reagents, Potions, Food, Boosts, Imbues (with a list of weapon oils and stones)), Fishing (Tackle, Lures), Professions (Materials, Tools, Recipes), Equipment (Weapons, Armor, Trinkets), Containers, Keys, Reputation, Miscellaneous
+- Every item gets one category out of the box, from a nested default set: Junk, Quests (Quest Starters, Usable, In Progress, Completed), Field Kit (Camp, Reagents, Potions, Food, Elixirs, Flasks, Scrolls, Imbues (with a list of weapon oils and stones)), Fishing (Tackle, Lures), Professions (Materials, Tools, Recipes), Equipment (Weapons, Armor, Trinkets), Containers, Keys, Reputation, Miscellaneous
 - Categories can hold other categories
 - Your own categories: create, rename, change icon, reorder, delete
 - Put an item in any category by hand, or send it back to automatic
