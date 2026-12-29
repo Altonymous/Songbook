@@ -31,7 +31,7 @@ end
 -- say: the quest log, read through the bag slot. Parents take nothing themselves. early ones stay ahead of the player's
 -- own categories. The quest tests leave each other's items alone, so their order is free to be the display order.
 Logic.BUILTIN = {
-    { key = "junk", name = "Junk", icon = ICONS .. "inv_pet_-goat", early = true, rules = { { qualityMax = 0 } } },
+    { key = "junk", name = "Junk", icon = 877477, early = true, rules = { { qualityMax = 0 } } },
     { key = "quests", name = "Quests", icon = ICONS .. "inv_misc_map_01", early = true },
     { key = "quest_starters", name = "Quest Starters", icon = ICONS .. "INV_Misc_Note_06", parent = "quests", early = true,
         test = function(_, slot) return slot ~= nil and slot.questID ~= nil and not slot.questActive and not slot.questDone end },
