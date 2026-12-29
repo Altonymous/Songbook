@@ -2,7 +2,7 @@
 ## Title: Songbook
 ## Notes: Item categories for bag, vendor and auction addons. Sorts items by type, lets players make their own categories, and gives other addons one place to ask which category an item is in.
 ## Author: Altonymous
-## Version: 1.3.1
+## Version: 1.3.2
 ## SavedVariables: SongbookDB
 ## Category: Inventory
 

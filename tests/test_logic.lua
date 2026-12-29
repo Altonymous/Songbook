@@ -157,6 +157,7 @@ eq(L.classify(d, 20744, item { classID = 0, subClassID = 8 }), "imbues", "an oil
 eq(L.classify(d, 21241, item { classID = 0, subClassID = 8 }), "food", "a drink filed as Other is in Food")
 eq(L.classify(d, 6218, item { classID = 7 }), "tools", "an enchanting rod filed as a trade good is a tool")
 eq(L.classify(d, 215817, item { classID = 5 }), "quest_completed", "a hand-in book filed as a reagent")
+eq(L.classify(d, 17034, item { classID = 15, subClassID = 1, quality = 1 }), "reagents", "a class reagent filed under Miscellaneous (Maple Seed)")
 eq(L.classify(d, 56, item { classID = 0, subClassID = 5 }), "food", "food and drink")
 eq(L.classify(d, 56, item { classID = 4, equipLoc = "INVTYPE_TRINKET" }), "trinkets", "a trinket leaves Armor")
 eq(L.classify(d, 57, item { classID = 9 }), "recipes", "recipes")

@@ -55,7 +55,7 @@ Logic.BUILTIN = {
     { key = "imbues", name = "Imbues", icon = ICONS .. "INV_Stone_SharpeningStone_01", parent = "field_kit", items = IMBUES, rules = { { classID = 0, subClassID = 6 }, { classID = { 3, 8 } } } },
     { key = "food", name = "Food", icon = 133899, parent = "field_kit", items = FOOD, rules = { { classID = 0, subClassID = 5 } } },
     { key = "potions", name = "Potions", icon = ICONS .. "inv_potion_131", parent = "field_kit", rules = { { classID = 0 } } },
-    { key = "reagents", name = "Reagents", icon = ICONS .. "INV_Misc_Dust_02", parent = "field_kit", rules = { { classID = { 5, 6 } } } },
+    { key = "reagents", name = "Reagents", icon = ICONS .. "INV_Misc_Dust_02", parent = "field_kit", rules = { { classID = { 5, 6 } }, { classID = 15, subClassID = 1 } } },
     { key = "materials", name = "Materials", icon = ICONS .. "INV_Fabric_Linen_01", parent = "professions", rules = { { classID = 7 } } },
     { key = "recipes", name = "Recipes", icon = ICONS .. "INV_Scroll_03", parent = "professions", rules = { { classID = 9 } } },
     { key = "trinkets", name = "Trinkets", icon = ICONS .. "INV_Jewelry_Talisman_01", parent = "equipment", rules = { { equipLoc = "INVTYPE_TRINKET" } } },

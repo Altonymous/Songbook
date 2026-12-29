@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.2 (2026-12-29)
+
+**Fixed**
+- Class reagents the game files under Miscellaneous, such as Maple Seed, go to Reagents.
+
 ## 1.3.1 (2026-12-29)
 
 **Fixed**
