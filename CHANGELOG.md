@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+**Changed**
+- Reputation: Al'Aketh Cultist's Ear
+
 ## 1.0 (2026-12-29)
 
 **Added**

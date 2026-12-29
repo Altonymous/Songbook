@@ -2,7 +2,7 @@
 ## Title: Categorizor
 ## Notes: Item categories for bag, vendor and auction addons. Sorts items by type, lets players make their own categories, and gives other addons one place to ask which category an item is in.
 ## Author: Altonymous
-## Version: 1.0
+## Version: 1.0.1
 ## SavedVariables: CategorizorDB
 ## Category: Inventory
 

@@ -118,5 +118,6 @@ ns.Lists = {
         254432, -- Carved Centaur Totem (Gelkis and Magram Clan Centaur)
         263439, -- Deadwood Tribal Beads (Barkskin Burrow)
         226404, -- Tarnished Undermine Real
+        258771, -- Al'Aketh Cultist's Ear
     },
 }
