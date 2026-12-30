@@ -11,6 +11,7 @@ end
 local LISTS = ns.Lists
 local CAMP, TACKLE, LURES, TOOLS, IMBUES, FOOD, COMPLETED, REPUTATION =
     set(LISTS.camp), set(LISTS.tackle), set(LISTS.lures), set(LISTS.tools), set(LISTS.imbues), set(LISTS.food), set(LISTS.completed), set(LISTS.reputation)
+local BOOKS, WORK_ORDERS = set(LISTS.books), set(LISTS.work_orders)
 
 -- Classic icon paths, there since launch. Newer file ids (EllesmereUI's 75xxxxx ones) are missing on Forever.
 local ICONS = "Interface\\Icons\\"
@@ -27,7 +28,7 @@ end
 -- The built-in categories, in their default categorization order: each special case comes before the broader
 -- category that would otherwise take its items. rules are any-of, in the same shape as a player's rule; classID
 -- values are Enum.ItemClass ids, so they do not depend on the game's language. Consumable subclasses follow
--- Enum.ItemConsumableSubclass (2 elixir, 3 flask, 4 scroll, 6 item enhancement). test is for what a rule cannot
+-- Enum.ItemConsumableSubclass (1 potion, 2 elixir, 3 flask, 4 scroll, 6 item enhancement). test is for what a rule cannot
 -- say: the quest log, read through the bag slot. Parents take nothing themselves. early ones stay ahead of the player's
 -- own categories. The quest tests leave each other's items alone, so their order is free to be the display order.
 Logic.BUILTIN = {
@@ -41,6 +42,7 @@ Logic.BUILTIN = {
         test = function(info, slot) return questItem(info, slot) and not questDone(slot) end },
     { key = "quest_completed", name = "Completed", icon = ICONS .. "INV_Misc_Note_02", parent = "quests", early = true,
         items = COMPLETED, test = function(_, slot) return questDone(slot) end },
+    { key = "books", name = "Books", icon = ICONS .. "INV_Misc_Book_09", parent = "quests", early = true, items = BOOKS },
     { key = "field_kit", name = "Field Kit", icon = ICONS .. "inv_first_aid_70_medicalkit" },
     { key = "fishing", name = "Fishing", icon = ICONS .. "inv_fishingpole_01" },
     { key = "professions", name = "Professions", icon = ICONS .. "Trade_BlackSmithing" },
@@ -48,13 +50,15 @@ Logic.BUILTIN = {
     { key = "camp", name = "Camp", icon = ICONS .. "ui_campcollection", parent = "field_kit", items = CAMP },
     { key = "tackle", name = "Tackle", icon = 133152, parent = "fishing", items = TACKLE, rules = { { classID = 2, subClassID = 20 } } },
     { key = "lures", name = "Lures", icon = ICONS .. "INV_Misc_Orb_03", parent = "fishing", items = LURES },
+    { key = "work_orders", name = "Work Orders", icon = 134328, parent = "professions", items = WORK_ORDERS },
     { key = "tools", name = "Tools", icon = ICONS .. "INV_Pick_02", parent = "professions", items = TOOLS, rules = { { classID = 19 } } },
     { key = "elixirs", name = "Elixirs", icon = ICONS .. "INV_Potion_97", parent = "field_kit", rules = { { classID = 0, subClassID = 2 } } },
     { key = "flasks", name = "Flasks", icon = ICONS .. "INV_Potion_62", parent = "field_kit", rules = { { classID = 0, subClassID = 3 } } },
     { key = "scrolls", name = "Scrolls", icon = 134938, parent = "field_kit", rules = { { classID = 0, subClassID = 4 } } },
     { key = "imbues", name = "Imbues", icon = ICONS .. "INV_Stone_SharpeningStone_01", parent = "field_kit", items = IMBUES, rules = { { classID = 0, subClassID = 6 }, { classID = { 3, 8 } } } },
     { key = "food", name = "Food", icon = 133899, parent = "field_kit", items = FOOD, rules = { { classID = 0, subClassID = 5 } } },
-    { key = "potions", name = "Potions", icon = ICONS .. "inv_potion_131", parent = "field_kit", rules = { { classID = 0 } } },
+    { key = "potions", name = "Potions", icon = ICONS .. "inv_potion_131", parent = "field_kit", rules = { { classID = 0, subClassID = 1 } } },
+    { key = "other_consumables", name = "Other", icon = ICONS .. "INV_Misc_Bandage_15", parent = "field_kit", rules = { { classID = 0 } } },
     { key = "reagents", name = "Reagents", icon = 133944, parent = "field_kit", rules = { { classID = { 5, 6 } }, { classID = 15, subClassID = 1 } } },
     { key = "materials", name = "Materials", icon = ICONS .. "INV_Fabric_Linen_01", parent = "professions", rules = { { classID = 7 } } },
     { key = "recipes", name = "Recipes", icon = ICONS .. "INV_Scroll_03", parent = "professions", rules = { { classID = 9 } } },

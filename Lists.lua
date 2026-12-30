@@ -115,8 +115,60 @@ ns.Lists = {
 
     -- Completed: items with nothing left to do but hand them in, that the game files as something else.
     completed = {
-        215817, -- Demons and You (Undercity)
-        215683, -- Geomancy: The Stone-Cold Truth (Undercity)
+    },
+
+    -- Books: the 40 library books, handed in to Garion Wendell (Stormwind) or Owen Thadd (Undercity).
+    books = {
+        203754, -- Archmage Antonidas: The Unabridged Autobiography
+        203755, -- Archmage Theocritus' Research Journal
+        207972, -- The Lessons of Ta'zo
+        208185, -- The Apothecary's Metaphysical Primer
+        208800, -- Baxtan: On Destructive Magics
+        208860, -- Rumi of Gnomeregan: The Collected Works
+        209843, -- Nar'thalas Almanac, Vol. 74
+        209844, -- The Dalaran Digest, Vol. 23
+        209845, -- Bewitchments and Glamours
+        209846, -- Secrets of the Dreamers
+        209847, -- Arcanic Systems Manual
+        209848, -- Goaz Scrolls
+        209849, -- Crimes Against Anatomy
+        209850, -- Runes of the Sorcerer-Kings
+        209851, -- Fury of the Land
+        210177, -- Ataeric: On Arcane Curiosities
+        213165, -- Basilisks: Should Petrification be Feared?
+        215683, -- Geomancy: The Stone-Cold Truth
+        215815, -- Defensive Magics 101
+        215816, -- A Web of Lies: Debunking Myths and Legends
+        215817, -- Demons and You
+        215820, -- Mummies: A Guide to the Unsavory Undead
+        215822, -- RwlRwlRwlRwl!
+        215824, -- A Luddite's Guide to Caring for Your Demonic Pet
+        220345, -- Sanguine Sorcery
+        220346, -- Legends of the Tidesages
+        220347, -- The Liminal and the Arcane
+        220348, -- Everyday Etiquette
+        220349, -- Stonewrought Design
+        220350, -- Venomous Journeys
+        220352, -- A Mind of Metal
+        220353, -- Conjurer's Codex
+        228132, -- Undead Potatoes
+        228133, -- Magma or Lava?
+        228134, -- Northern Kalimdor - A Comprehensive Guide
+        228135, -- A Study of the Light
+        228136, -- Ka-Boom!
+        228138, -- The Knight and the Lady
+        228140, -- Scourge: Undead Menace or Misunderstood?
+        228141, -- Necromancy 101
+    },
+
+    -- Work Orders: Sealed writs, opened into a Craftsman's Writ. The Craftsman's Writs themselves are added below.
+    work_orders = {
+        22568,  -- Sealed Craftsman's Writ
+        248206, -- Sealed Craftsman's Writ
+        262887, -- Sealed Apprentice's Writ
+        262888, -- Sealed Journeyman's Writ
+        262889, -- Sealed Expert's Writ
+        262890, -- Sealed Artisan's Writ
     },
 
     -- Reputation: items handed in for reputation.
@@ -127,3 +179,7 @@ ns.Lists = {
         258771, -- Al'Aketh Cultist's Ear
     },
 }
+
+-- The 150 Craftsman's Writs (one per recipe, e.g. Craftsman's Writ: Fine Leather Pants) have ids 264011 to 264160
+-- with no gaps, so a loop beats 150 lines.
+for id = 264011, 264160 do table.insert(ns.Lists.work_orders, id) end

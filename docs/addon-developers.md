@@ -107,7 +107,7 @@ end)
 1. An item the player put in a category by hand goes there.
 2. Otherwise the categories are checked in the **categorization order** (their priority), and the first that matches takes it:
    1. **Junk**: grey items
-   2. **Quests**: Quest Starters, Usable, In Progress, Completed
+   2. **Quests**: Quest Starters, Usable, In Progress, Completed, Books
    3. **The player's own categories**: by their rule
    4. **The other defaults**: Camp, Tackle, Lures, Tools and the rest; see [Default categories](default-categories.md)
 3. If none matches: **Miscellaneous**, which is always last.

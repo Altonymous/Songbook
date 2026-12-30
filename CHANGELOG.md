@@ -5,8 +5,14 @@
 **Fixed**
 - Class reagents the game files under Miscellaneous, such as Maple Seed, go to Reagents.
 
+**Added**
+- Books, under Quests: the 40 library books handed in to the librarian. The game files most of them as reagents.
+- Work Orders, under Professions: the Sealed writs and the 150 Craftsman's Writs they open into.
+- Other, under Field Kit: bandages, explosives and the rest of the consumables that are not potions.
+
 **Changed**
 - Reagents icon: Maple Seed.
+- Potions takes only potions.
 
 ## 1.3.1 (2026-12-29)
 
