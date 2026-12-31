@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+**Changed**
+- `Songbook` and `Songbook.API` are read-only: setting a field on either raises an error.
+
 ## 1.3.2 (2026-12-31)
 
 **Fixed**

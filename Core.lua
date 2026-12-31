@@ -4,7 +4,17 @@ local Logic = ns.Logic
 local listeners = {}
 local waiting, missing = {}, {}
 local API = {}
-Songbook = { API = API, VERSION = 1 }
+local VERSION = 1
+
+-- Every addon shares this table, so one that overwrote or added a call would change Songbook for all of them.
+local function readOnly(t)
+    return setmetatable({}, {
+        __index = t,
+        __newindex = function() error("Songbook's API is read-only.", 2) end,
+        __metatable = false,
+    })
+end
+Songbook = readOnly({ API = readOnly(API), VERSION = VERSION })
 
 -- The categorization order is cached for a bag window asking about many items in one refresh; every change to the
 -- categories goes through categoryChange, which clears it.
@@ -205,7 +215,7 @@ SlashCmdList.SONGBOOK = function(input)
         say(name and ("%s is in %s."):format(rest, name) or (rest .. " is still loading; ask again in a moment."))
     elseif cmd == "debug" then
         say(("version %d, %d categories, %d items put in by hand, %d listeners, %d items loading."):format(
-            Songbook.VERSION, #API.GetCategories(), count(db().pinned), #listeners, count(waiting)))
+            VERSION, #API.GetCategories(), count(db().pinned), #listeners, count(waiting)))
     else
         say("Commands: list, test <item>, debug.")
     end

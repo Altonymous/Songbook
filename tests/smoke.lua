@@ -70,6 +70,10 @@ fire("PLAYER_LOGIN")
 
 local API = Songbook and Songbook.API
 check(API and SongbookDB and SongbookDB.version == 2, "the interface is published and saved data made at login")
+check(not pcall(function() API.GetItemCategory = print end), "the API cannot be overwritten")
+check(not pcall(function() API.Extra = print end), "or added to")
+check(not pcall(function() Songbook.API = {} end) and Songbook.VERSION == 1, "nor the Songbook table")
+check(getmetatable(API) == false, "and its metatable is locked")
 check(SongbookDB.imported.EllesmereUI, "EllesmereUI Bags categories are brought over at login")
 check(API.GetItemCategory(4) == "camp", "an item placed by hand in EllesmereUI's Camp Items lands in Camp")
 local spots

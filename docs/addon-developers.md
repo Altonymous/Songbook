@@ -285,4 +285,6 @@ Built-in categories can be renamed, given a new icon and given a rule, but not d
 
 `Songbook.VERSION` goes up only for a change that would break your addon. Calls and keys stay as they are; new built-in categories and rule conditions may be added.
 
+`Songbook` and `Songbook.API` are read-only: setting a field on either raises an error, so no addon can change a call for the others. Call the functions by name; `pairs` does not list them.
+
 Back to the [README](../README.md).
