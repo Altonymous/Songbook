@@ -14,7 +14,7 @@ WoW Forever (Interface 16001) · no dependencies · version 1.4.0
 
 ## What it does not do
 
-- It draws nothing and decides nothing about display: no window, no display order, no colors or hiding. Players see their categories through an addon that uses it, such as the Going for a Song bag window.
+- It draws no bag window and decides nothing about display (no display order, colors or hiding); its only windows are the import prompt and the debug window. Players see their categories through an addon that uses it.
 - It does not move, sell or sort items in the bags.
 
 ## Where to go next
