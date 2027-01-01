@@ -38,6 +38,10 @@ local function notify(itemID)
         local ok, err = pcall(fn, itemID)
         if not ok then geterrorhandler()(err) end
     end
+    if ns.UI and ns.UI.Refresh then
+        local ok, err = pcall(ns.UI.Refresh)
+        if not ok then geterrorhandler()(err) end
+    end
 end
 
 -- What a rule needs to know about an item. GetItemInfo returns nothing until the server has sent the item's data;
@@ -151,35 +155,187 @@ function API.RemoveListener(fn)
     end
 end
 
-local function say(text) print("|cff66ccffSongbook:|r " .. text) end
+-- Songbook never prints: its messages go to the debug window and to any addon that asks to show them.
+local messages, messageListeners = {}, {}
+local function message(text)
+    messages[#messages + 1] = (date and date("%H:%M:%S") or "") .. " " .. text
+    for _, fn in ipairs(messageListeners) do
+        local ok, err = pcall(fn, text)
+        if not ok then geterrorhandler()(err) end
+    end
+    if ns.UI and ns.UI.Refresh then ns.UI.Refresh() end
+end
+
+function API.AddMessageListener(fn)
+    if type(fn) == "function" then messageListeners[#messageListeners + 1] = fn end
+end
+
+function API.RemoveMessageListener(fn)
+    for i = #messageListeners, 1, -1 do
+        if messageListeners[i] == fn then table.remove(messageListeners, i) end
+    end
+end
 
 local ELLESMERE = "EllesmereUI"
 
--- Each source imports once, so an item whose data has not arrived would be judged wrongly for good;
--- the import waits for it a few times first.
-local function importEllesmere(triesLeft)
-    if db().imported[ELLESMERE] then return end
+local function copy(t)
+    if type(t) ~= "table" then return t end
+    local out = {}
+    for k, v in pairs(t) do out[k] = copy(v) end
+    return out
+end
+
+-- What the import would bring, or pending while an item it moves is still loading: a source imports once, so an
+-- item judged before its data arrived would be judged wrongly for good.
+local function ellesmereOffer()
+    if db().imported[ELLESMERE] then return nil end
     local raw = ns.Import.readEllesmere(_G.EUI_CategoryManager)
-    if not raw then return end
+    if not raw or #raw == 0 then return nil end
     local pending = false
-    local list, lost = ns.Import.ellesmere(raw, API.GetCategories(), function(id)
+    local list, lost, _, plan = ns.Import.ellesmere(raw, API.GetCategories(), function(id)
         local key = API.GetItemCategory(id)
         if key == nil then pending = true end
         return key
     end)
-    if pending and triesLeft > 0 then
-        C_Timer.After(2, function() importEllesmere(triesLeft - 1) end)
+    if #list == 0 and #plan == 0 then return nil end
+    local trial = copy(db())
+    local ok = Logic.import(trial, ELLESMERE, list)
+    local left, right, summary = ns.Import.describe(plan, Logic.list(ok and trial or db()))
+    return { list = list, lost = lost, left = left, right = right, summary = summary, pending = pending }
+end
+
+local function bringOver(offer)
+    local added, err = API.AddCategories(ELLESMERE, offer.list)
+    if not added then
+        message(tostring(err))
         return
     end
-    local added, message = API.AddCategories(ELLESMERE, list)
-    if not added then
-        say(tostring(message))
-    elseif #list > 0 then
-        local moved = 0
-        for _, entry in ipairs(list) do moved = moved + #(entry.items or {}) end
-        say(("brought your EllesmereUI Bags categories over (%d items placed by hand)."):format(moved))
-        if #lost > 0 then say("set these rules again: " .. table.concat(lost, ", ")) end
+    local moved = 0
+    for _, entry in ipairs(offer.list) do moved = moved + #(entry.items or {}) end
+    message(("Brought your EllesmereUI Bags categories over (%d items placed by hand)."):format(moved))
+    if #offer.lost > 0 then message("Set these rules again: " .. table.concat(offer.lost, ", ") .. ".") end
+end
+
+local function decline()
+    db().declined[ELLESMERE] = true
+    message("EllesmereUI Bags import: you said no. /songbook import or the debug window shows it again.")
+end
+
+-- auto: the login check, which asks only while the player has not answered; asked for by hand, it always shows.
+local function offerImport(auto, triesLeft)
+    if auto and db().declined[ELLESMERE] then return end
+    local offer = ellesmereOffer()
+    if not offer then
+        if not auto then message("No EllesmereUI Bags categories to bring over.") end
+        return
     end
+    if offer.pending and (triesLeft or 0) > 0 then
+        C_Timer.After(2, function() offerImport(auto, triesLeft - 1) end)
+        return
+    end
+    if auto then message("EllesmereUI Bags categories found; import not answered yet.") end
+    ns.UI.ShowImport(offer, function() bringOver(offer) end, decline)
+end
+
+local function count(t)
+    local n = 0
+    for _ in pairs(t) do n = n + 1 end
+    return n
+end
+
+local function firstSlotOf(itemID)
+    if not (C_Container and C_Container.GetContainerNumSlots) then return nil end
+    for bag = 0, 5 do
+        for slot = 1, C_Container.GetContainerNumSlots(bag) or 0 do
+            if C_Container.GetContainerItemID(bag, slot) == itemID then return bag, slot end
+        end
+    end
+end
+
+local BIND_NAMES = { [0] = "none", "when picked up", "when equipped", "when used", "quest", [7] = "to your account",
+    [8] = "to your Battle.net account", [9] = "warbound until equipped" }
+
+local function className(classID, subClassID)
+    local okClass, c = pcall(C_Item.GetItemClassInfo, classID)
+    local okSub, sub = pcall(C_Item.GetItemSubClassInfo, classID, subClassID)
+    return okClass and c or "", okSub and sub or ""
+end
+
+-- The debug window asks through here. An item from a link or a drop has no bag slot, so it uses the first copy
+-- in the player's bags, which is what a bag window would pass for it.
+ns.Debug = {
+    inspect = function(item)
+        local itemID = Logic.itemID(item)
+        if not itemID then return nil end
+        local info = infoOf(item)
+        if missing[itemID] then info.loaded = true end
+        local bag, slot = firstSlotOf(itemID)
+        local sInfo = slotInfo(bag, slot)
+        local key, why = Logic.explain(db(), itemID, info, sInfo, categorizationOrder())
+        if not key then
+            waiting[itemID] = true
+            if C_Item.RequestLoadItemDataByID then C_Item.RequestLoadItemDataByID(itemID) end
+        end
+        local d = db()
+        local parent = key and Logic.parent(d, key)
+        local pinned = d.pinned[itemID]
+        local cName, subName = className(info.classID, info.subClassID)
+        local unknown = "\226\128\166"
+        local quest = "not a quest item"
+        if info.classID == 12 or info.bindType == 4 or (sInfo and sInfo.questItem) then quest = "quest item" end
+        if sInfo and sInfo.questID then
+            quest = ("quest %d, %s"):format(sInfo.questID, sInfo.questDone and "done" or sInfo.questActive and "taken"
+                or "not taken")
+        end
+        if sInfo then quest = quest .. (" (bag %d slot %d)"):format(bag, slot) end
+        return {
+            itemID = itemID,
+            loading = not info.loaded,
+            rows = {
+                { "Item", info.name or unknown },
+                { "Item id", tostring(itemID) },
+                { "Category", key and ((parent and (Logic.name(d, parent) .. " \194\187 ") or "") .. Logic.name(d, key)
+                    .. " (" .. key .. ")") or unknown },
+                { "Why", why or unknown },
+                { "Placed by hand", pinned and ("Yes, in " .. tostring(Logic.name(d, pinned))
+                    .. ". Remove it with your bag addon's reset.") or "No" },
+                { "Class", info.classID and (info.classID .. " " .. cName) or unknown },
+                { "Subclass", info.subClassID and (info.subClassID .. " " .. subName) or unknown },
+                { "Quality", info.quality and (info.quality .. " " .. (_G["ITEM_QUALITY" .. info.quality .. "_DESC"] or ""))
+                    or unknown },
+                { "Item level", info.ilvl and tostring(info.ilvl) or unknown },
+                { "Bind", info.bindType and (BIND_NAMES[info.bindType] or tostring(info.bindType)) or unknown },
+                { "Equip slot", info.equipLoc or "none" },
+                { "Quest", quest },
+                { "Still loading", info.loaded and "No"
+                    or "Yes: the server has not sent the item's data yet; this fills in when it does." },
+            },
+        }
+    end,
+    stats = function()
+        return ("version %d, %d categories, %d items put in by hand, %d listeners, %d items loading."):format(
+            VERSION, #API.GetCategories(), count(db().pinned), #listeners, count(waiting))
+    end,
+    messages = function() return messages end,
+    canImport = function()
+        local raw = not db().imported[ELLESMERE] and ns.Import.readEllesmere(_G.EUI_CategoryManager)
+        return raw and #raw > 0 or false
+    end,
+    openImport = function() offerImport(false, 5) end,
+}
+
+-- A short command is shared space: Songbook takes /sb only if no other addon has it by the time everything loads.
+local function slashTaken(command)
+    for name in pairs(SlashCmdList) do
+        if name ~= "SONGBOOK" then
+            for i = 1, 20 do
+                local v = _G["SLASH_" .. name .. i]
+                if v == nil then break end
+                if type(v) == "string" and v:lower() == command then return true end
+            end
+        end
+    end
+    return false
 end
 
 local f = CreateFrame("Frame")
@@ -188,7 +344,12 @@ f:RegisterEvent("GET_ITEM_INFO_RECEIVED")
 -- Taking, finishing or dropping a quest moves items between the quest categories.
 for _, event in ipairs({ "QUEST_ACCEPTED", "QUEST_TURNED_IN", "QUEST_REMOVED" }) do f:RegisterEvent(event) end
 f:SetScript("OnEvent", function(_, event, itemID, success)
-    if event == "PLAYER_LOGIN" then db() importEllesmere(5) return end
+    if event == "PLAYER_LOGIN" then
+        db()
+        if not slashTaken("/sb") then SLASH_SONGBOOK2 = "/sb" end
+        C_Timer.After(5, function() offerImport(true, 5) end)
+        return
+    end
     if event ~= "GET_ITEM_INFO_RECEIVED" then notify() return end
     if waiting[itemID] then
         waiting[itemID] = nil
@@ -197,26 +358,8 @@ f:SetScript("OnEvent", function(_, event, itemID, success)
     end
 end)
 
-local function count(t)
-    local n = 0
-    for _ in pairs(t) do n = n + 1 end
-    return n
-end
-
 SLASH_SONGBOOK1 = "/songbook"
 SlashCmdList.SONGBOOK = function(input)
-    local cmd, rest = (input or ""):match("^%s*(%S*)%s*(.-)%s*$")
-    cmd = cmd:lower()
-    if cmd == "list" or cmd == "" then
-        for i, c in ipairs(API.GetCategories()) do say(("%d. %s (%s)"):format(i, c.name, c.key)) end
-    elseif cmd == "test" then
-        if not Logic.itemID(rest) then say("Give an item link or an item id.") return end
-        local _, name = API.GetItemCategory(rest)
-        say(name and ("%s is in %s."):format(rest, name) or (rest .. " is still loading; ask again in a moment."))
-    elseif cmd == "debug" then
-        say(("version %d, %d categories, %d items put in by hand, %d listeners, %d items loading."):format(
-            VERSION, #API.GetCategories(), count(db().pinned), #listeners, count(waiting)))
-    else
-        say("Commands: list, test <item>, debug.")
-    end
+    local cmd = ((input or ""):match("^%s*(%S*)") or ""):lower()
+    if cmd == "import" then ns.Debug.openImport() else ns.UI.ShowDebug() end
 end

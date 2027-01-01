@@ -68,14 +68,15 @@ Import.EUI_TO_KEY = {
 -- the defaults file the rest, quest items and junk among them, by what they are, and pinning would stop that.
 -- Quest items are never moved: asked about without a bag slot, some of them land in Miscellaneous, and a pin
 -- would keep them out of Quest Starters and Completed.
--- Returns the list for Logic.import, the names whose rule did not come, and the items left to the defaults.
+-- Returns the list for Logic.import, the names whose rule did not come, the items left to the defaults, and the
+-- plan: per EllesmereUI category, where it goes, for the import prompt.
 function Import.ellesmere(raw, categories, currentOf)
     local nameOf, keyByName = {}, {}
     for _, c in ipairs(categories) do
         nameOf[c.key] = c.name
         if type(c.name) == "string" then keyByName[c.name:lower()] = c.key end
     end
-    local list, lost, leftAlone = {}, {}, {}
+    local list, lost, leftAlone, plan = {}, {}, {}, {}
     local merged = {}
     for _, c in ipairs(raw) do
         local name = type(c.name) == "string" and c.name:match("^%s*(.-)%s*$") or ""
@@ -87,7 +88,10 @@ function Import.ellesmere(raw, categories, currentOf)
             entry.rule = rule
             if not whole then lost[#lost + 1] = name end
             list[#list + 1] = entry
+            plan[#plan + 1] = { name = name, new = true, items = #items, ruleLost = not whole, hasRule = rule ~= nil }
         elseif target and nameOf[target] then
+            local step = { name = name, target = target, items = 0 }
+            plan[#plan + 1] = step
             for _, id in ipairs(items) do
                 if currentOf(id) == "miscellaneous" then
                     local entry = merged[target]
@@ -97,13 +101,86 @@ function Import.ellesmere(raw, categories, currentOf)
                         list[#list + 1] = entry
                     end
                     entry.items[#entry.items + 1] = id
+                    step.items = step.items + 1
                 else
                     leftAlone[#leftAlone + 1] = id
                 end
             end
+        elseif name ~= "" then
+            plan[#plan + 1] = { name = name, stays = true }
         end
     end
-    return list, lost, leftAlone
+    return list, lost, leftAlone, plan
+end
+
+local function plural(n, one, many) return n == 1 and ("1 " .. one) or (n .. " " .. (many or (one .. "s"))) end
+
+-- The import prompt's two columns and summary, in words. after: Songbook's list as it would be after the import.
+function Import.describe(plan, after)
+    local byKey, keyByName = {}, {}
+    for _, c in ipairs(after) do
+        byKey[c.key] = c
+        keyByName[c.name:lower()] = c.key
+    end
+    local function path(key)
+        local c = byKey[key]
+        if not c then return "?" end
+        local parent = c.parent and byKey[c.parent]
+        return parent and (parent.name .. " \194\187 " .. c.name) or c.name
+    end
+    local left, notes = {}, {}
+    local added, into, moved, lostNames = {}, 0, 0, {}
+    local function note(key, text)
+        notes[key] = notes[key] or {}
+        table.insert(notes[key], text)
+    end
+    for _, p in ipairs(plan) do
+        local text, kind
+        if p.stays then
+            text, kind = "stays behind: Songbook has no category like it", "lost"
+        elseif p.new then
+            local key = keyByName[p.name:lower()]
+            local with = {}
+            if p.hasRule then with[#with + 1] = "its rule" end
+            if p.items > 0 then with[#with + 1] = "its " .. plural(p.items, "item") end
+            text = "new category " .. p.name .. (#with > 0 and (", with " .. table.concat(with, " and ")) or "")
+            kind = "add"
+            if p.ruleLost then
+                lostNames[#lostNames + 1] = p.name
+                text = text .. (p.items > 0 and "; its rule cannot come over" or ", empty: its rule cannot come over")
+                kind = "lost"
+            end
+            added[#added + 1] = p.name
+            if key then
+                note(key, "new, from your " .. p.name .. (p.items > 0 and (" (" .. plural(p.items, "item") .. ")") or "")
+                    .. (p.ruleLost and "; set its rule again" or ""))
+            end
+        else
+            into = into + 1
+            moved = moved + p.items
+            text, kind = path(p.target), "merge"
+            if p.items > 0 then text = text .. ", with " .. plural(p.items, "item") .. " you placed" end
+            note(p.target, "+ your " .. p.name .. (p.items > 0 and (" (" .. plural(p.items, "item") .. " you placed)") or ""))
+        end
+        left[#left + 1] = { name = p.name, text = text, kind = kind }
+    end
+    local right = {}
+    for _, c in ipairs(after) do
+        local depth, parent = 0, c.parent
+        while parent and byKey[parent] do depth, parent = depth + 1, byKey[parent].parent end
+        right[#right + 1] = { name = c.name, depth = depth, text = notes[c.key] and table.concat(notes[c.key], "; ") or nil,
+            kind = notes[c.key] and (c.builtin and "merge" or "add") or nil }
+    end
+    local summary = {}
+    if #added > 0 then summary[#summary + 1] = plural(#added, "new category", "new categories") .. ": " .. table.concat(added, ", ") .. "." end
+    if into > 0 then
+        summary[#summary + 1] = plural(into, "category", "categories") .. (into == 1 and " goes" or " go") .. " into ones Songbook already has"
+            .. (moved > 0 and ("; the " .. plural(moved, "item") .. " you placed by hand " .. (moved == 1 and "goes with it." or "go with them.")) or ".")
+    end
+    for _, name in ipairs(lostNames) do
+        summary[#summary + 1] = name .. " arrives without its rule: Songbook cannot check it the same way; set it again."
+    end
+    return left, right, summary
 end
 
 -- What EllesmereUI's category manager holds, as Import.ellesmere takes it. Its own views (set gear, recent,

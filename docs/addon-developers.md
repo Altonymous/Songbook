@@ -53,6 +53,8 @@ Most addons need only `GetItemCategory`, `GetCategories` and `AddListener`. The 
 |---|---|---|
 | [`AddListener(fn)`](#redraw-when-the-player-changes-categories) | You redraw when categories change or an item finishes loading | nothing; your function gets an item id, or nothing |
 | `RemoveListener(fn)` | You stop listening | nothing |
+| `AddMessageListener(fn)` | You want to show Songbook's messages, such as an import result or error; Songbook itself never prints | nothing; your function gets the message text |
+| `RemoveMessageListener(fn)` | You stop showing them | nothing |
 
 ### What a rule can check
 

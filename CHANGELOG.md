@@ -2,7 +2,19 @@
 
 ## Unreleased
 
+**Added**
+- Seasonal: holiday items such as Snowball and Preserved Holly.
+- Collectibles: pets and mounts to learn.
+- The debug window (`/songbook debug`, or `/sb debug` when free): drop an item or shift-click a link to see its category, why, and the game's data for it, with Songbook's messages and the stats line.
+- The EllesmereUI Bags import now asks first, showing where each category goes. No is remembered; `/songbook import` or the debug window shows it again.
+- `AddMessageListener` and `RemoveMessageListener`, for addons that want to show Songbook's messages.
+
+**Fixed**
+- Quest steps the game files as Miscellaneous, such as Befouled Water Globe, go to Quests > In Progress.
+
 **Changed**
+- Songbook no longer prints to chat.
+- `/songbook list` and `/songbook test` are gone: the debug window shows any item's category, and bag addons show the list.
 - `Songbook` and `Songbook.API` are read-only: setting a field on either raises an error.
 
 ## 1.3.2 (2026-12-31)

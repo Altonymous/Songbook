@@ -172,6 +172,20 @@ ns.Lists = {
     },
 
     -- Reputation: items handed in for reputation.
+    -- Quest steps the game files as Miscellaneous, with no quest flag on the item or its bag slot.
+    quest_chain = {
+        282337, -- Befouled Water Globe (Dawn Waker secret weapon chain)
+        271745, -- Bloody Map
+        281040, -- Prepared Incense
+    },
+
+    -- Holiday items the game files under another Miscellaneous subclass (Other, Junk) rather than Holiday.
+    seasonal = {
+        21171, -- Filled Festive Mug (Winter Veil)
+        21314, -- Metzen's Letters and Notes (Winter Veil)
+        21328, -- Wand of Holiday Cheer (Winter Veil)
+    },
+
     reputation = {
         254432, -- Carved Centaur Totem (Gelkis and Magram Clan Centaur)
         263439, -- Deadwood Tribal Beads (Barkskin Burrow)

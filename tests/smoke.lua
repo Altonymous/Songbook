@@ -54,7 +54,7 @@ C_QuestLog = { IsQuestFlaggedCompleted = function(id) return id == 43 end }
 ItemLocation = { CreateFromBagAndSlot = function(_, bag, slot) return { bag = bag, slot = slot } end }
 
 items[4] = { name = "Odd Trinket", class = 15, sub = 4, quality = 1, ilvl = 1, bind = 0 }
-C_Timer = { After = function() end }
+C_Timer = { After = function(_, fn) fn() end }
 _G.EUI_CategoryManager = {
     GetCategories = function()
         return { { _defaultName = "Camp Items", name = "Camp Items" },
@@ -65,7 +65,14 @@ _G.EUI_CategoryManager = {
 }
 
 local ns = {}
-for _, file in ipairs({ "Lists.lua", "Logic.lua", "Import.lua", "Core.lua" }) do assert(loadfile(file))("Songbook", ns) end
+for _, file in ipairs({ "Lists.lua", "Logic.lua", "Import.lua" }) do assert(loadfile(file))("Songbook", ns) end
+-- UI.lua draws frames; the test stands in for it and records what Songbook asked it to show.
+local offered, debugShown = {}, 0
+ns.UI = {
+    ShowImport = function(offer, yes, no) offered[#offered + 1] = { offer = offer, yes = yes, no = no } end,
+    ShowDebug = function() debugShown = debugShown + 1 end,
+}
+assert(loadfile("Core.lua"))("Songbook", ns)
 fire("PLAYER_LOGIN")
 
 local API = Songbook and Songbook.API
@@ -74,12 +81,26 @@ check(not pcall(function() API.GetItemCategory = print end), "the API cannot be 
 check(not pcall(function() API.Extra = print end), "or added to")
 check(not pcall(function() Songbook.API = {} end) and Songbook.VERSION == 1, "nor the Songbook table")
 check(getmetatable(API) == false, "and its metatable is locked")
-check(SongbookDB.imported.EllesmereUI, "EllesmereUI Bags categories are brought over at login")
+check(#offered == 1 and not SongbookDB.imported.EllesmereUI, "at login the import is offered, not done")
+check(SLASH_SONGBOOK2 == "/sb", "/sb is taken when no other addon has it")
+local offer = offered[1].offer
+check(offer.left[1].name == "Camp Items" and offer.left[1].text:find("Camp", 1, true), "the prompt says where Camp Items goes")
+check(offer.left[2].text:find("new category Fishing Spots", 1, true), "and that Fishing Spots is new")
+offered[1].no()
+check(SongbookDB.declined.EllesmereUI and not SongbookDB.imported.EllesmereUI, "No is remembered and imports nothing")
+fire("PLAYER_LOGIN")
+check(#offered == 1, "after No it does not open by itself")
+SlashCmdList.SONGBOOK("import")
+check(#offered == 2, "/songbook import shows it again")
+offered[2].yes()
+check(SongbookDB.imported.EllesmereUI, "Bring them over imports")
 check(API.GetItemCategory(4) == "camp", "an item placed by hand in EllesmereUI's Camp Items lands in Camp")
 local spots
 for _, c in ipairs(API.GetCategories()) do if c.name == "Fishing Spots" then spots = c end end
 check(spots and API.GetCategoryRule(spots.key).classID == 17, "a player's own category comes over with its rule")
-check(printed[#printed]:find("EllesmereUI", 1, true), "the player is told")
+local log = ns.Debug.messages()
+check(log[#log]:find("EllesmereUI", 1, true), "the debug window's messages say so")
+check(#printed == 0, "and nothing is printed to chat")
 
 local key, name = API.GetItemCategory(6256)
 check(key == "tackle" and name == "Tackle", "a fishing pole is in Tackle by default")
@@ -159,13 +180,17 @@ count = #heard
 API.AddCategory("Quiet")
 check(#heard == count, "a removed listener hears nothing")
 
-SlashCmdList.SONGBOOK("test 9999")
-check(printed[#printed]:find("Junk", 1, true), "the test command names the category: " .. tostring(printed[#printed]))
 check(API.IsInside("tackle", "fishing") and not API.IsInside("fishing", "tackle"), "IsInside follows the parents")
-SlashCmdList.SONGBOOK("list")
-check(#printed > 5, "list prints the categories")
 SlashCmdList.SONGBOOK("debug")
-check(printed[#printed]:find("listeners", 1, true), "debug prints counts")
+check(debugShown == 1, "/songbook debug opens the debug window")
+local seen = ns.Debug.inspect(9999)
+check(seen.rows[3][2]:find("Junk", 1, true) and seen.rows[4][2]:find("qualityMax", 1, true), "it names the category and why")
+check(ns.Debug.stats():find("listeners", 1, true), "and keeps the stats line")
+local said = {}
+API.AddMessageListener(function(text) said[#said + 1] = text end)
+SlashCmdList.SONGBOOK("import")
+check(said[1] and said[1]:find("No EllesmereUI", 1, true), "a message listener hears Songbook's messages")
+check(#printed == 0, "Songbook never prints")
 
 io.write(fails == 0 and "ok\n" or (fails .. " failures\n"))
 os.exit(fails == 0 and 0 or 1)

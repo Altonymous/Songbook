@@ -10,7 +10,7 @@ WoW Forever (Interface 16001) · no dependencies · version 1.3.2
 - Lets the player make categories, nest them inside each other, put items in them by hand, and give each category a rule (quality, type, equip slot, binding, expansion, name, item level).
 - Keeps the player's categories in one place, account-wide, so every addon gives the same answer.
 - Tells other addons when the player changes a category.
-- Brings over the player's EllesmereUI Bags categories, rules and hand-placed items once, at first login.
+- Offers to bring over the player's EllesmereUI Bags categories, rules and hand-placed items, showing where each one goes first; nothing changes unless the player says yes.
 
 ## What it does not do
 

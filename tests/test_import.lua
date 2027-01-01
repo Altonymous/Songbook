@@ -69,5 +69,24 @@ eq(raw[2].user, true, "a player's own category is marked"); eq(raw[2].set.all.cl
 eq(raw[2].items[1], 6256, "and its items")
 eq(I.readEllesmere(nil), nil, "no EllesmereUI, nothing to read")
 
+local plan = {
+    { name = "Camp Items", target = "camp", items = 2 },
+    { name = "Darkmoon", new = true, items = 3, hasRule = false, ruleLost = false },
+    { name = "Raid Mats", new = true, items = 0, hasRule = false, ruleLost = true },
+    { name = "Old View", stays = true },
+}
+local after = { { key = "junk", name = "Junk", builtin = true }, { key = "custom:1", name = "Darkmoon" },
+    { key = "custom:2", name = "Raid Mats" }, { key = "field_kit", name = "Field Kit", builtin = true },
+    { key = "camp", name = "Camp", parent = "field_kit", builtin = true } }
+local leftRows, rightRows, summary = I.describe(plan, after)
+eq(leftRows[1].text, "Field Kit \194\187 Camp, with 2 items you placed", "the prompt says where a category goes, with its parent")
+eq(leftRows[2].text, "new category Darkmoon, with its 3 items", "a new one says what it brings")
+eq(leftRows[3].kind, "lost", "a lost rule is marked")
+eq(leftRows[4].kind, "lost", "and so is a category that cannot come")
+eq(rightRows[1].text, nil, "an unchanged category says nothing")
+eq(rightRows[5].text, "+ your Camp Items (2 items you placed)", "a merged one says what came in")
+eq(rightRows[5].depth, 1, "and sits inside its parent")
+eq(summary[1], "2 new categories: Darkmoon, Raid Mats.", "the summary counts in words")
+
 print(fails == 0 and "ok" or (fails .. " failures"))
 os.exit(fails == 0 and 0 or 1)

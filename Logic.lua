@@ -11,7 +11,8 @@ end
 local LISTS = ns.Lists
 local CAMP, TACKLE, LURES, TOOLS, IMBUES, FOOD, COMPLETED, REPUTATION =
     set(LISTS.camp), set(LISTS.tackle), set(LISTS.lures), set(LISTS.tools), set(LISTS.imbues), set(LISTS.food), set(LISTS.completed), set(LISTS.reputation)
-local BOOKS, WORK_ORDERS = set(LISTS.books), set(LISTS.work_orders)
+local BOOKS, WORK_ORDERS, QUEST_CHAIN, SEASONAL =
+    set(LISTS.books), set(LISTS.work_orders), set(LISTS.quest_chain), set(LISTS.seasonal)
 
 -- Classic icon paths, there since launch. Newer file ids (EllesmereUI's 75xxxxx ones) are missing on Forever.
 local ICONS = "Interface\\Icons\\"
@@ -39,7 +40,7 @@ Logic.BUILTIN = {
     { key = "quest_usable", name = "Usable", icon = ICONS .. "INV_Misc_Book_08", parent = "quests", early = true,
         test = function(info, slot) return info.usable == true and questItem(info, slot) and not questDone(slot) end },
     { key = "quest_in_progress", name = "In Progress", icon = ICONS .. "INV_Misc_Note_03", parent = "quests", early = true,
-        test = function(info, slot) return questItem(info, slot) and not questDone(slot) end },
+        items = QUEST_CHAIN, test = function(info, slot) return questItem(info, slot) and not questDone(slot) end },
     { key = "quest_completed", name = "Completed", icon = ICONS .. "INV_Misc_Note_02", parent = "quests", early = true,
         items = COMPLETED, test = function(_, slot) return questDone(slot) end },
     { key = "books", name = "Books", icon = ICONS .. "INV_Misc_Book_09", parent = "quests", early = true, items = BOOKS },
@@ -67,6 +68,11 @@ Logic.BUILTIN = {
     { key = "armor", name = "Armor", icon = 132637, parent = "equipment", rules = { { classID = 4 } } },
     { key = "containers", name = "Containers", icon = ICONS .. "INV_Misc_Bag_07", rules = { { classID = { 1, 11 } } } },
     { key = "keys", name = "Keys", icon = ICONS .. "INV_Misc_Key_03", rules = { { classID = 13 } } },
+    -- Miscellaneous subclasses (Enum.ItemMiscellaneousSubclass): 2 companion pet, 3 holiday, 5 mount.
+    { key = "seasonal", name = "Seasonal", icon = ICONS .. "INV_Holiday_Christmas_Present_01", items = SEASONAL,
+        rules = { { classID = 15, subClassID = 3 } } },
+    { key = "collectibles", name = "Collectibles", icon = ICONS .. "INV_Box_PetCarrier_01",
+        rules = { { classID = 15, subClassID = { 2, 5 } } } },
     -- Just before Miscellaneous, so it only gets what nothing else takes.
     { key = "reputation", name = "Reputation", icon = 442743, items = REPUTATION },
 }
@@ -82,7 +88,7 @@ local VERSION = 2
 
 function Logic.newDB()
     return { version = VERSION, custom = {}, order = {}, names = {}, icons = {}, parents = {}, pinned = {}, rules = {},
-        imported = {}, nextCustom = 1 }
+        imported = {}, declined = {}, nextCustom = 1 }
 end
 
 -- Version 1 kept a list of rules per category and an include list; a list-shaped rule would match every item now.
@@ -418,6 +424,52 @@ function Logic.import(db, source, list)
     end
     db.imported[source] = true
     return added
+end
+
+local function describeValue(v)
+    if type(v) ~= "table" then return tostring(v) end
+    local parts = {}
+    for _, x in ipairs(v) do parts[#parts + 1] = tostring(x) end
+    return table.concat(parts, " or ")
+end
+
+function Logic.describeRule(rule)
+    local fields = {}
+    for field in pairs(rule) do fields[#fields + 1] = field end
+    table.sort(fields)
+    local parts = {}
+    for _, field in ipairs(fields) do parts[#parts + 1] = field .. " " .. describeValue(rule[field]) end
+    return table.concat(parts, ", ")
+end
+
+local function reason(db, itemID, info, slot, list)
+    if not info.loaded then return nil, "still loading" end
+    for _, c in ipairs(list) do
+        local rule, def = db.rules[c.key], byKey[c.key]
+        local name = Logic.name(db, c.key)
+        if rule and Logic.matchRule(rule, info, slot) then
+            return c.key, ("the player's rule on %s: %s"):format(name, Logic.describeRule(rule))
+        end
+        if def then
+            if def.items and def.items[itemID] then return c.key, ("on Songbook's %s list"):format(name) end
+            if def.test and def.test(info, slot) then return c.key, ("the %s quest test"):format(name) end
+            for _, r in ipairs(def.rules or {}) do
+                if Logic.matchRule(r, info, slot) then return c.key, ("rule %s (%s)"):format(Logic.describeRule(r), name) end
+            end
+        end
+    end
+    return LAST, "nothing else took it"
+end
+
+-- What the debug window shows: the same answer as classify, and what gave it.
+function Logic.explain(db, itemID, info, slot, list)
+    list = list or Logic.list(db)
+    local pinned = db.pinned[itemID]
+    if pinned and placeable(db, pinned) then
+        local _, without = reason(db, itemID, info, slot, list)
+        return pinned, "placed by hand; without that: " .. without
+    end
+    return reason(db, itemID, info, slot, list)
 end
 
 -- An item id from a number, a number in a string, or an item link.

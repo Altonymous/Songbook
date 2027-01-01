@@ -8,7 +8,8 @@ Songbook/
 ├── Lists.lua            item lists for the defaults the game has no flag for (loads first)
 ├── Logic.lua            all category rules, pure Lua, no game calls
 ├── Import.lua           turns EllesmereUI Bags categories into an import list, pure Lua
-├── Core.lua             Songbook.API, item data from the game, notifications, /songbook
+├── UI.lua               the only two windows: the EllesmereUI import prompt and the debug window
+├── Core.lua             Songbook.API, item data from the game, notifications, messages, /songbook
 ├── README.md            what it is, links to the role docs
 ├── CHANGELOG.md         changes per version, for players and addon authors
 ├── docs/
@@ -31,7 +32,7 @@ Songbook/
 
 Players put any item in any category in game, by hand. To make an item part of a default for everyone:
 
-1. Find its id: `/songbook test <item link>` shows where it goes now; the id is the number after `item:` in the link.
+1. Find its id: drop the item on the `/songbook debug` window; it shows the id, where the item goes now and why.
 2. Add a line to the right list in `Lists.lua`: the id, then `-- ` and its name.
 3. Add it under **Unreleased** in `CHANGELOG.md`, and raise the patch number of `## Version` in `Songbook.toc` (1.0 to 1.0.1, then 1.0.2).
 4. Run the tests.
@@ -46,9 +47,8 @@ luajit tests/test_logic.lua && luajit tests/test_import.lua && luajit tests/smok
 
 This folder is the game's AddOns folder: edit, then `/reload` in game (full restart the first time).
 
-- `/songbook debug`: version, category count, hand-placed items, listeners, items still loading
-- `/songbook test <item>`: where an item goes
-- `/songbook`: every category with its key
+- `/songbook debug` (or `/sb debug`, when no other addon has `/sb`): opens the debug window. Drop an item on its slot, or shift-click an item link while it is open, to see its category, why, and the game's data for it. It also shows Songbook's messages and the stats line: version, category count, hand-placed items, listeners, items still loading.
+- `/songbook import`: shows the EllesmereUI Bags import prompt again after "No thanks".
 
 ## Changes
 

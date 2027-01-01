@@ -33,11 +33,13 @@ Categories can hold other categories. Selecting a parent, such as Field Kit, sho
 | **Quests** | `quests` | the items of Quest Starters, Usable, In Progress, Completed and Books | | `inv_misc_map_01` |
 | &nbsp;&nbsp;&nbsp;&nbsp;Quest Starters | `quest_starters` | items that begin a quest you have not taken yet (needs bag and slot) | 2nd | `INV_Misc_Note_06` |
 | &nbsp;&nbsp;&nbsp;&nbsp;Usable | `quest_usable` | quest items with a Use: effect | 3rd | `INV_Misc_Book_08` |
-| &nbsp;&nbsp;&nbsp;&nbsp;In Progress | `quest_in_progress` | every other quest item (filed as a quest item, or bound as one) | 4th | `INV_Misc_Note_03` |
+| &nbsp;&nbsp;&nbsp;&nbsp;In Progress | `quest_in_progress` | every other quest item (filed as a quest item, or bound as one), and quest steps the game files as Miscellaneous (Befouled Water Globe) | 4th | `INV_Misc_Note_03` |
 | &nbsp;&nbsp;&nbsp;&nbsp;Completed | `quest_completed` | items that begin a quest you have already done (needs bag and slot), and items with only a hand-in left that are not library books | 5th | `INV_Misc_Note_02` |
 | &nbsp;&nbsp;&nbsp;&nbsp;Books | `books` | the 40 library books, handed in to Garion Wendell in Stormwind or Owen Thadd in Undercity | 6th | `INV_Misc_Book_09` |
 | Keys | `keys` | keys | 26th | `INV_Misc_Key_03` |
-| Reputation | `reputation` | items you hand in for reputation | 27th | 442743 |
+| Seasonal | `seasonal` | holiday items: Snowball, Preserved Holly, Filled Festive Mug | 27th | `INV_Holiday_Christmas_Present_01` |
+| Collectibles | `collectibles` | pets and mounts you have not learned yet | 28th | `INV_Box_PetCarrier_01` |
+| Reputation | `reputation` | items you hand in for reputation | 29th | 442743 |
 | Miscellaneous | `miscellaneous` | everything no other category takes | last | 5524917 |
 
 **Priority** is the categorization order: an item goes to the category with the highest priority that takes it. Each special case comes before the broader one that would otherwise take it: the quest categories and Books before everything but Junk (some quest items are filed as consumables, and the books as reagents), Tackle before Weapons and Armor, Work Orders before Potions and Other, Tools before Weapons, Lures before Imbues, Elixirs, Flasks, Scrolls, Imbues and Food before Potions, Potions before Other, Trinkets before Armor, and Reputation just before Miscellaneous, so it only gets what nothing else takes. Parents take nothing themselves; they hold what their categories hold.
