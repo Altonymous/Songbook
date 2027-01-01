@@ -1,0 +1,282 @@
+[
+  {
+    "addonName": "Songbook",
+    "filePath": "(whole addon)",
+    "measureName": "lineCoverage",
+    "bestValue": 92.45,
+    "recordedAt": "2027-01-01T20:10:18Z",
+    "recordedAtCommit": "29a04f1"
+  },
+  {
+    "addonName": "Songbook",
+    "filePath": "Core.lua",
+    "measureName": "commentLines",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:10:18Z",
+    "recordedAtCommit": "29a04f1"
+  },
+  {
+    "addonName": "Songbook",
+    "filePath": "Core.lua",
+    "measureName": "copiedTokens",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:10:18Z",
+    "recordedAtCommit": "29a04f1"
+  },
+  {
+    "addonName": "Songbook",
+    "filePath": "Core.lua",
+    "measureName": "lintWarnings",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:10:18Z",
+    "recordedAtCommit": "29a04f1"
+  },
+  {
+    "addonName": "Songbook",
+    "filePath": "Core.lua",
+    "measureName": "maxFunctionComplexity",
+    "bestValue": 40,
+    "recordedAt": "2027-01-01T20:10:18Z",
+    "recordedAtCommit": "29a04f1"
+  },
+  {
+    "addonName": "Songbook",
+    "filePath": "DebugWindow.lua",
+    "measureName": "commentLines",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:10:18Z",
+    "recordedAtCommit": "29a04f1"
+  },
+  {
+    "addonName": "Songbook",
+    "filePath": "DebugWindow.lua",
+    "measureName": "copiedTokens",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:10:18Z",
+    "recordedAtCommit": "29a04f1"
+  },
+  {
+    "addonName": "Songbook",
+    "filePath": "DebugWindow.lua",
+    "measureName": "lintWarnings",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:10:18Z",
+    "recordedAtCommit": "29a04f1"
+  },
+  {
+    "addonName": "Songbook",
+    "filePath": "DebugWindow.lua",
+    "measureName": "maxFunctionComplexity",
+    "bestValue": 13,
+    "recordedAt": "2027-01-01T20:10:18Z",
+    "recordedAtCommit": "29a04f1"
+  },
+  {
+    "addonName": "Songbook",
+    "filePath": "Import.lua",
+    "measureName": "commentLines",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:10:18Z",
+    "recordedAtCommit": "29a04f1"
+  },
+  {
+    "addonName": "Songbook",
+    "filePath": "Import.lua",
+    "measureName": "copiedTokens",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:10:18Z",
+    "recordedAtCommit": "29a04f1"
+  },
+  {
+    "addonName": "Songbook",
+    "filePath": "Import.lua",
+    "measureName": "lintWarnings",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:10:18Z",
+    "recordedAtCommit": "29a04f1"
+  },
+  {
+    "addonName": "Songbook",
+    "filePath": "Import.lua",
+    "measureName": "maxFunctionComplexity",
+    "bestValue": 38,
+    "recordedAt": "2027-01-01T20:10:18Z",
+    "recordedAtCommit": "29a04f1"
+  },
+  {
+    "addonName": "Songbook",
+    "filePath": "ImportPrompt.lua",
+    "measureName": "commentLines",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:10:18Z",
+    "recordedAtCommit": "29a04f1"
+  },
+  {
+    "addonName": "Songbook",
+    "filePath": "ImportPrompt.lua",
+    "measureName": "copiedTokens",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:10:18Z",
+    "recordedAtCommit": "29a04f1"
+  },
+  {
+    "addonName": "Songbook",
+    "filePath": "ImportPrompt.lua",
+    "measureName": "lintWarnings",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:10:18Z",
+    "recordedAtCommit": "29a04f1"
+  },
+  {
+    "addonName": "Songbook",
+    "filePath": "ImportPrompt.lua",
+    "measureName": "maxFunctionComplexity",
+    "bestValue": 8,
+    "recordedAt": "2027-01-01T20:10:18Z",
+    "recordedAtCommit": "29a04f1"
+  },
+  {
+    "addonName": "Songbook",
+    "filePath": "Lists.lua",
+    "measureName": "commentLines",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:10:18Z",
+    "recordedAtCommit": "29a04f1"
+  },
+  {
+    "addonName": "Songbook",
+    "filePath": "Lists.lua",
+    "measureName": "copiedTokens",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:10:18Z",
+    "recordedAtCommit": "29a04f1"
+  },
+  {
+    "addonName": "Songbook",
+    "filePath": "Lists.lua",
+    "measureName": "lintWarnings",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:10:18Z",
+    "recordedAtCommit": "29a04f1"
+  },
+  {
+    "addonName": "Songbook",
+    "filePath": "Lists.lua",
+    "measureName": "maxFunctionComplexity",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:10:18Z",
+    "recordedAtCommit": "29a04f1"
+  },
+  {
+    "addonName": "Songbook",
+    "filePath": "Logic.lua",
+    "measureName": "commentLines",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:10:18Z",
+    "recordedAtCommit": "29a04f1"
+  },
+  {
+    "addonName": "Songbook",
+    "filePath": "Logic.lua",
+    "measureName": "copiedTokens",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:10:18Z",
+    "recordedAtCommit": "29a04f1"
+  },
+  {
+    "addonName": "Songbook",
+    "filePath": "Logic.lua",
+    "measureName": "lintWarnings",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:10:18Z",
+    "recordedAtCommit": "29a04f1"
+  },
+  {
+    "addonName": "Songbook",
+    "filePath": "Logic.lua",
+    "measureName": "maxFunctionComplexity",
+    "bestValue": 28,
+    "recordedAt": "2027-01-01T20:10:18Z",
+    "recordedAtCommit": "29a04f1"
+  },
+  {
+    "addonName": "Songbook",
+    "filePath": "Slash.lua",
+    "measureName": "commentLines",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:10:18Z",
+    "recordedAtCommit": "29a04f1"
+  },
+  {
+    "addonName": "Songbook",
+    "filePath": "Slash.lua",
+    "measureName": "copiedTokens",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:10:18Z",
+    "recordedAtCommit": "29a04f1"
+  },
+  {
+    "addonName": "Songbook",
+    "filePath": "Slash.lua",
+    "measureName": "lintWarnings",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:10:18Z",
+    "recordedAtCommit": "29a04f1"
+  },
+  {
+    "addonName": "Songbook",
+    "filePath": "Slash.lua",
+    "measureName": "maxFunctionComplexity",
+    "bestValue": 7,
+    "recordedAt": "2027-01-01T20:10:18Z",
+    "recordedAtCommit": "29a04f1"
+  },
+  {
+    "addonName": "Songbook",
+    "filePath": "tests/smoke.lua",
+    "measureName": "commentLines",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:10:18Z",
+    "recordedAtCommit": "29a04f1"
+  },
+  {
+    "addonName": "Songbook",
+    "filePath": "tests/smoke.lua",
+    "measureName": "lintWarnings",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:10:18Z",
+    "recordedAtCommit": "29a04f1"
+  },
+  {
+    "addonName": "Songbook",
+    "filePath": "tests/test_import.lua",
+    "measureName": "commentLines",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:10:18Z",
+    "recordedAtCommit": "29a04f1"
+  },
+  {
+    "addonName": "Songbook",
+    "filePath": "tests/test_import.lua",
+    "measureName": "lintWarnings",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:10:18Z",
+    "recordedAtCommit": "29a04f1"
+  },
+  {
+    "addonName": "Songbook",
+    "filePath": "tests/test_logic.lua",
+    "measureName": "commentLines",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:10:18Z",
+    "recordedAtCommit": "29a04f1"
+  },
+  {
+    "addonName": "Songbook",
+    "filePath": "tests/test_logic.lua",
+    "measureName": "lintWarnings",
+    "bestValue": 0,
+    "recordedAt": "2027-01-01T20:10:18Z",
+    "recordedAtCommit": "29a04f1"
+  }
+]
