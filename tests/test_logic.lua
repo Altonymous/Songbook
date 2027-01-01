@@ -298,9 +298,9 @@ eq(
     "quest_in_progress",
     "a listed quest chain step is In Progress"
 )
-local key, why = L.explain(d, 17202, item({ classID = 15, subClassID = 3 }))
-eq(key, "seasonal", "explain gives the same answer as classify")
-eq(why, "rule classID 15, subClassID 3 (Seasonal)", "and the rule that gave it")
+local explainedKey, explainedWhy = L.explain(d, 17202, item({ classID = 15, subClassID = 3 }))
+eq(explainedKey, "seasonal", "explain gives the same answer as classify")
+eq(explainedWhy, "rule classID 15, subClassID 3 (Seasonal)", "and the rule that gave it")
 eq(select(2, L.explain(d, 21171, item({ classID = 15, subClassID = 4 }))), "on Songbook's Seasonal list", "or the list")
 eq(
     L.classify(d, 226404, item({ classID = 7, quality = 1 })),
@@ -349,19 +349,19 @@ eq(L.itemID("6256"), 6256, "numeric string")
 eq(L.itemID("nonsense"), nil, "no id")
 
 do
-    local d = db()
-    eq(L.isInside(d, "tackle", "fishing"), true, "Tackle is inside Fishing")
-    eq(L.isInside(d, "tackle", "tackle"), true, "a category is inside itself")
-    eq(L.isInside(d, "fishing", "tackle"), false, "a parent is not inside its child")
-    eq(L.isInside(d, "tackle", "equipment"), false, "nor inside another branch")
-    eq(L.isInside(d, nil, "fishing"), false, "no key, not inside")
-    eq(L.isInside(d, "gone:1", "fishing"), false, "a key Songbook does not know is not inside")
-    eq(L.isInside(d, "tackle", "gone:1"), false, "nor is anything inside one")
-    local key = L.create(d, "Bobbers")
-    L.setParent(d, key, "tackle")
-    eq(L.isInside(d, key, "fishing"), true, "two levels down still counts")
-    L.setParent(d, "tackle", nil)
-    eq(L.isInside(d, key, "fishing"), false, "moving Tackle to the top takes its categories with it")
+    local nested = db()
+    eq(L.isInside(nested, "tackle", "fishing"), true, "Tackle is inside Fishing")
+    eq(L.isInside(nested, "tackle", "tackle"), true, "a category is inside itself")
+    eq(L.isInside(nested, "fishing", "tackle"), false, "a parent is not inside its child")
+    eq(L.isInside(nested, "tackle", "equipment"), false, "nor inside another branch")
+    eq(L.isInside(nested, nil, "fishing"), false, "no key, not inside")
+    eq(L.isInside(nested, "gone:1", "fishing"), false, "a key Songbook does not know is not inside")
+    eq(L.isInside(nested, "tackle", "gone:1"), false, "nor is anything inside one")
+    local bobbers = L.create(nested, "Bobbers")
+    L.setParent(nested, bobbers, "tackle")
+    eq(L.isInside(nested, bobbers, "fishing"), true, "two levels down still counts")
+    L.setParent(nested, "tackle", nil)
+    eq(L.isInside(nested, bobbers, "fishing"), false, "moving Tackle to the top takes its categories with it")
 end
 
 print(fails == 0 and "ok" or (fails .. " failures"))

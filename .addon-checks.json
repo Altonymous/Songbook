@@ -1,0 +1,9 @@
+{
+  "docsAllow": ["EllesmereUI", "EllesmereUIBags"],
+  "globals": ["Songbook", "SLASH_SONGBOOK1", "SLASH_SONGBOOK2", "SlashCmdList"],
+  "libraryUiFiles": {
+    "ImportPrompt.lua": "consent",
+    "DebugWindow.lua": "debug",
+    "Slash.lua": "debug"
+  }
+}

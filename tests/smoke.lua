@@ -147,6 +147,7 @@ ns.UI = {
     end,
 }
 assert(loadfile("Core.lua"))("Songbook", ns)
+assert(loadfile("Slash.lua"))("Songbook", ns)
 fire("PLAYER_LOGIN")
 
 local API = Songbook and Songbook.API

@@ -5,7 +5,6 @@ local listeners = {}
 local waiting, notAnItem = {}, {}
 local API = {}
 local VERSION = 1
-local SHORT_SLASH = "/sb"
 local IMPORT_RETRIES, IMPORT_RETRY_SECONDS, IMPORT_LOGIN_DELAY_SECONDS = 5, 2, 5
 
 local function readOnly(t)
@@ -202,7 +201,7 @@ function API.RemoveListener(fn)
 end
 
 local messages, messageListeners = {}, {}
-local function message(text)
+local function addMessage(text)
     messages[#messages + 1] = (date and date("%H:%M:%S") or "") .. " " .. text
     for _, fn in ipairs(messageListeners) do
         local ok, err = pcall(fn, text)
@@ -272,22 +271,22 @@ end
 local function bringOver(offer)
     local added, err = API.AddCategories(ELLESMERE, offer.list)
     if not added then
-        message(tostring(err))
+        addMessage(tostring(err))
         return
     end
     local moved = 0
     for _, entry in ipairs(offer.list) do
         moved = moved + #(entry.items or {})
     end
-    message(("Brought your EllesmereUI Bags categories over (%d items placed by hand)."):format(moved))
+    addMessage(("Brought your EllesmereUI Bags categories over (%d items placed by hand)."):format(moved))
     if #offer.lost > 0 then
-        message("Set these rules again: " .. table.concat(offer.lost, ", ") .. ".")
+        addMessage("Set these rules again: " .. table.concat(offer.lost, ", ") .. ".")
     end
 end
 
 local function decline()
     db().declined[ELLESMERE] = true
-    message("EllesmereUI Bags import: you said no. /songbook import or the debug window shows it again.")
+    addMessage("EllesmereUI Bags import: you said no. /songbook import or the debug window shows it again.")
 end
 
 local function offerImport(atLogin, triesLeft)
@@ -297,7 +296,7 @@ local function offerImport(atLogin, triesLeft)
     local offer = ellesmereOffer()
     if not offer then
         if not atLogin then
-            message("No EllesmereUI Bags categories to bring over.")
+            addMessage("No EllesmereUI Bags categories to bring over.")
         end
         return
     end
@@ -308,7 +307,7 @@ local function offerImport(atLogin, triesLeft)
         return
     end
     if atLogin then
-        message("EllesmereUI Bags categories found; import not answered yet.")
+        addMessage("EllesmereUI Bags categories found; import not answered yet.")
     end
     ns.UI.ShowImport(offer, function()
         bringOver(offer)
@@ -450,23 +449,6 @@ ns.Debug = {
     end,
 }
 
-local function slashTaken(command)
-    for name in pairs(SlashCmdList) do
-        if name ~= "SONGBOOK" then
-            for i = 1, 20 do
-                local v = _G["SLASH_" .. name .. i]
-                if v == nil then
-                    break
-                end
-                if type(v) == "string" and v:lower() == command then
-                    return true
-                end
-            end
-        end
-    end
-    return false
-end
-
 local f = CreateFrame("Frame")
 f:RegisterEvent("PLAYER_LOGIN")
 f:RegisterEvent("GET_ITEM_INFO_RECEIVED")
@@ -476,9 +458,6 @@ end
 f:SetScript("OnEvent", function(_, event, itemID, success)
     if event == "PLAYER_LOGIN" then
         db()
-        if not slashTaken(SHORT_SLASH) then
-            SLASH_SONGBOOK2 = SHORT_SLASH
-        end
         C_Timer.After(IMPORT_LOGIN_DELAY_SECONDS, function()
             offerImport(true, IMPORT_RETRIES)
         end)
@@ -496,13 +475,3 @@ f:SetScript("OnEvent", function(_, event, itemID, success)
         notify(itemID)
     end
 end)
-
-SLASH_SONGBOOK1 = "/songbook"
-SlashCmdList.SONGBOOK = function(input)
-    local cmd = ((input or ""):match("^%s*(%S*)") or ""):lower()
-    if cmd == "import" then
-        ns.Debug.openImport()
-    else
-        ns.UI.ShowDebug()
-    end
-end

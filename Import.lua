@@ -6,6 +6,50 @@ ns.Import = Import
 local EUI_SAME = { ilvlMin = true, ilvlMax = true, classID = true, subClassID = true }
 local BINDS = { bop = true, boe = true, warbound = true }
 
+local function addField(rule, field, v, namesAll)
+    if EUI_SAME[field] and type(v) == "number" then
+        rule[field] = v
+    elseif field == "quality" and type(v) == "table" then
+        local lo, hi, n = nil, nil, 0
+        for q, on in pairs(v) do
+            if on and type(q) == "number" then
+                n = n + 1
+                lo, hi = math.min(lo or q, q), math.max(hi or q, q)
+            end
+        end
+        if n > 0 then
+            if hi - lo + 1 ~= n then
+                return false
+            end
+            rule.qualityMin, rule.qualityMax = lo, hi
+        end
+    elseif field == "bind" and BINDS[v] then
+        rule.bind = v
+    elseif field == "expansion" and type(v) == "number" then
+        rule.expansion = v
+    elseif field == "name" and type(v) == "string" then
+        if rule.name then
+            return false
+        end
+        rule.name = v
+    elseif field == "names" and type(v) == "table" then
+        local list = {}
+        for _, n in ipairs(v) do
+            if type(n) ~= "table" or n.how or type(n.text) ~= "string" then
+                return false
+            end
+            list[#list + 1] = n.text
+        end
+        if rule.name or (namesAll and #list > 1) then
+            return false
+        end
+        rule.name = #list == 1 and list[1] or list
+    else
+        return false
+    end
+    return true
+end
+
 function Import.ellesmereRule(set)
     if type(set) ~= "table" then
         return nil, true
@@ -20,45 +64,7 @@ function Import.ellesmereRule(set)
     local rule = {}
     for field, v in pairs(all) do
         local empty = v == false or (type(v) == "table" and next(v) == nil)
-        if empty or field == "namesAll" then
-        elseif EUI_SAME[field] and type(v) == "number" then
-            rule[field] = v
-        elseif field == "quality" and type(v) == "table" then
-            local lo, hi, n = nil, nil, 0
-            for q, on in pairs(v) do
-                if on and type(q) == "number" then
-                    n = n + 1
-                    lo, hi = math.min(lo or q, q), math.max(hi or q, q)
-                end
-            end
-            if n > 0 then
-                if hi - lo + 1 ~= n then
-                    return nil, false
-                end
-                rule.qualityMin, rule.qualityMax = lo, hi
-            end
-        elseif field == "bind" and BINDS[v] then
-            rule.bind = v
-        elseif field == "expansion" and type(v) == "number" then
-            rule.expansion = v
-        elseif field == "name" and type(v) == "string" then
-            if rule.name then
-                return nil, false
-            end
-            rule.name = v
-        elseif field == "names" and type(v) == "table" then
-            local list = {}
-            for _, n in ipairs(v) do
-                if type(n) ~= "table" or n.how or type(n.text) ~= "string" then
-                    return nil, false
-                end
-                list[#list + 1] = n.text
-            end
-            if rule.name or (all.namesAll and #list > 1) then
-                return nil, false
-            end
-            rule.name = #list == 1 and list[1] or list
-        else
+        if not (empty or field == "namesAll") and not addField(rule, field, v, all.namesAll) then
             return nil, false
         end
     end
