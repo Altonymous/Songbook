@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.4.0 (2026-12-31)
 
 **Added**
 - Seasonal: holiday items such as Snowball and Preserved Holly.
