@@ -11,3 +11,5 @@ ignore:
   - tools
   - mockups
   - README.md
+  - .quality-baseline.json
+  - .addon-checks.json
