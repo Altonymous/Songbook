@@ -5,7 +5,7 @@ local _, ns = ...
 ns.Lists = {
     -- Camp: the Hearthstone, and camp pieces (from EllesmereUI Bags' camp list).
     camp = {
-        6948,   -- Hearthstone
+        6948, -- Hearthstone
         279956, -- Mana Well
         279970, -- Fermenter
         279990, -- Alchemy Laboratory
@@ -49,21 +49,21 @@ ns.Lists = {
     -- Tackle: fishing gear that is not a pole (poles are found by their weapon type). From The Fishing Log.
     tackle = {
         259846, -- Wide-Brimmed Fishing Hat
-        19972,  -- Lucky Fishing Hat
-        19969,  -- Nat Pagle's Extreme Anglin' Boots
-        19979,  -- Hook of the Master Angler
-        19971,  -- High Test Eternium Fishing Line
+        19972, -- Lucky Fishing Hat
+        19969, -- Nat Pagle's Extreme Anglin' Boots
+        19979, -- Hook of the Master Angler
+        19971, -- High Test Eternium Fishing Line
         276272, -- Master Angler's Fishing Hat
     },
 
     -- Lures: the game files them under ordinary consumable types. From The Fishing Log (Forever tooltip scan).
     lures = {
-        6529,   -- Shiny Bauble
-        6530,   -- Nightcrawlers
-        6532,   -- Bright Baubles
-        6533,   -- Aquadynamic Fish Attractor
-        6811,   -- Aquadynamic Fish Lens
-        7307,   -- Flesh Eating Worm
+        6529, -- Shiny Bauble
+        6530, -- Nightcrawlers
+        6532, -- Bright Baubles
+        6533, -- Aquadynamic Fish Attractor
+        6811, -- Aquadynamic Fish Lens
+        7307, -- Flesh Eating Worm
         268880, -- "Secret" Bait
         291005, -- Camper's Lure
         286732, -- Shiny Silver Coin
@@ -93,18 +93,18 @@ ns.Lists = {
         20745, -- Minor Mana Oil
         20747, -- Lesser Mana Oil
         20748, -- Brilliant Mana Oil
-        3824,  -- Shadow Oil
-        3829,  -- Frost Oil
-        2862,  -- Rough Sharpening Stone
-        2863,  -- Coarse Sharpening Stone
-        2871,  -- Heavy Sharpening Stone
-        7964,  -- Solid Sharpening Stone
+        3824, -- Shadow Oil
+        3829, -- Frost Oil
+        2862, -- Rough Sharpening Stone
+        2863, -- Coarse Sharpening Stone
+        2871, -- Heavy Sharpening Stone
+        7964, -- Solid Sharpening Stone
         12404, -- Dense Sharpening Stone
         18262, -- Elemental Sharpening Stone
-        3239,  -- Rough Weightstone
-        3240,  -- Coarse Weightstone
-        3241,  -- Heavy Weightstone
-        7965,  -- Solid Weightstone
+        3239, -- Rough Weightstone
+        3240, -- Coarse Weightstone
+        3241, -- Heavy Weightstone
+        7965, -- Solid Weightstone
         12643, -- Dense Weightstone
     },
 
@@ -114,8 +114,7 @@ ns.Lists = {
     },
 
     -- Completed: items with nothing left to do but hand them in, that the game files as something else.
-    completed = {
-    },
+    completed = {},
 
     -- Books: the 40 library books, handed in to Garion Wendell (Stormwind) or Owen Thadd (Undercity).
     books = {
@@ -163,7 +162,7 @@ ns.Lists = {
 
     -- Work Orders: Sealed writs, opened into a Craftsman's Writ. The Craftsman's Writs themselves are added below.
     work_orders = {
-        22568,  -- Sealed Craftsman's Writ
+        22568, -- Sealed Craftsman's Writ
         248206, -- Sealed Craftsman's Writ
         262887, -- Sealed Apprentice's Writ
         262888, -- Sealed Journeyman's Writ
@@ -196,4 +195,6 @@ ns.Lists = {
 
 -- The 150 Craftsman's Writs (one per recipe, e.g. Craftsman's Writ: Fine Leather Pants) have ids 264011 to 264160
 -- with no gaps, so a loop beats 150 lines.
-for id = 264011, 264160 do table.insert(ns.Lists.work_orders, id) end
+for id = 264011, 264160 do
+    table.insert(ns.Lists.work_orders, id)
+end

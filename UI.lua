@@ -8,7 +8,9 @@ ns.UI = UI
 local COLORS = { add = "ff9fe3b0", merge = "ffa9c4ff", lost = "ffffb39a" }
 local GOLD = "ffffd100"
 
-local function colored(color, text) return "|c" .. color .. text .. "|r" end
+local function colored(color, text)
+    return "|c" .. color .. text .. "|r"
+end
 
 local function window(name, width, height, title)
     local f = CreateFrame("Frame", name, UIParent, "BasicFrameTemplateWithInset")
@@ -40,7 +42,12 @@ end
 local function lines(parent, width)
     local pool, used = {}, 0
     local column = {}
-    function column.reset() used = 0 for _, fs in ipairs(pool) do fs:Hide() end end
+    function column.reset()
+        used = 0
+        for _, fs in ipairs(pool) do
+            fs:Hide()
+        end
+    end
     function column.add(text, indent)
         used = used + 1
         local fs = pool[used]
@@ -63,7 +70,9 @@ local function lines(parent, width)
     end
     function column.height()
         local h = 0
-        for i = 1, used do h = h + pool[i]:GetStringHeight() + 3 end
+        for i = 1, used do
+            h = h + pool[i]:GetStringHeight() + 3
+        end
         return h
     end
     return column
@@ -77,9 +86,12 @@ local function makePrompt()
     f.intro:SetPoint("TOPLEFT", 16, -34)
     f.intro:SetWidth(728)
     f.intro:SetJustifyH("LEFT")
-    f.intro:SetText("Songbook found categories from EllesmereUI Bags. Bring them over and your bag addons show them; "
-        .. "say no and Songbook keeps its own set. You can change your mind later with "
-        .. colored(GOLD, "/songbook import") .. " or the debug window.")
+    f.intro:SetText(
+        "Songbook found categories from EllesmereUI Bags. Bring them over and your bag addons show them; "
+            .. "say no and Songbook keeps its own set. You can change your mind later with "
+            .. colored(GOLD, "/songbook import")
+            .. " or the debug window."
+    )
 
     local scroll = CreateFrame("ScrollFrame", nil, f, "UIPanelScrollFrameTemplate")
     scroll:SetPoint("TOPLEFT", 16, -80)
@@ -93,7 +105,7 @@ local function makePrompt()
     leftHead:SetText("Your EllesmereUI Bags category \194\187 where it goes")
     local rightHead = child:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     rightHead:SetPoint("TOPLEFT", 360, 0)
-    rightHead:SetText("Songbook after \"Bring them over\"")
+    rightHead:SetText('Songbook after "Bring them over"')
 
     local leftBox = CreateFrame("Frame", nil, child)
     leftBox:SetPoint("TOPLEFT", 0, -20)
@@ -123,13 +135,21 @@ function UI.ShowImport(offer, onYes, onNo)
     end
     prompt.right.reset()
     for _, row in ipairs(offer.right) do
-        prompt.right.add(row.name .. (row.text and ("  " .. colored(COLORS[row.kind] or GOLD, row.text)) or ""),
-            row.depth * 16)
+        prompt.right.add(
+            row.name .. (row.text and ("  " .. colored(COLORS[row.kind] or GOLD, row.text)) or ""),
+            row.depth * 16
+        )
     end
     prompt.child:SetHeight(20 + math.max(prompt.left.height(), prompt.right.height()))
     prompt.summary:SetText(table.concat(offer.summary, "\n"))
-    prompt.yes:SetScript("OnClick", function() prompt:Hide() onYes() end)
-    prompt.no:SetScript("OnClick", function() prompt:Hide() onNo() end)
+    prompt.yes:SetScript("OnClick", function()
+        prompt:Hide()
+        onYes()
+    end)
+    prompt.no:SetScript("OnClick", function()
+        prompt:Hide()
+        onNo()
+    end)
     prompt:Show()
 end
 
@@ -144,7 +164,9 @@ end
 
 local function takeCursorItem()
     local kind, itemID, link = GetCursorInfo()
-    if kind ~= "item" then return end
+    if kind ~= "item" then
+        return
+    end
     ClearCursor()
     setItem(link or itemID)
 end
@@ -190,7 +212,9 @@ local function makeDebug()
 
     f.import = button(f, "Show EllesmereUI import", 200)
     f.import:SetPoint("TOPLEFT", f.values[ROWS], "BOTTOMLEFT", -124, -10)
-    f.import:SetScript("OnClick", function() ns.Debug.openImport() end)
+    f.import:SetScript("OnClick", function()
+        ns.Debug.openImport()
+    end)
 
     f.messages = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     f.messages:SetPoint("TOPLEFT", f.import, "BOTTOMLEFT", 0, -10)
@@ -207,10 +231,16 @@ end
 -- Shift-clicking an item anywhere inserts its link into chat; while the window is open it also lands here.
 local function hookLinks()
     local function onLink(link)
-        if debug and debug:IsShown() and type(link) == "string" and link:find("|Hitem:", 1, true) then setItem(link) end
+        if debug and debug:IsShown() and type(link) == "string" and link:find("|Hitem:", 1, true) then
+            setItem(link)
+        end
     end
-    if ChatEdit_InsertLink then hooksecurefunc("ChatEdit_InsertLink", onLink) end
-    if ChatFrameUtil and ChatFrameUtil.InsertLink then hooksecurefunc(ChatFrameUtil, "InsertLink", onLink) end
+    if ChatEdit_InsertLink then
+        hooksecurefunc("ChatEdit_InsertLink", onLink)
+    end
+    if ChatFrameUtil and ChatFrameUtil.InsertLink then
+        hooksecurefunc(ChatFrameUtil, "InsertLink", onLink)
+    end
 end
 
 function UI.ShowDebug()
@@ -223,7 +253,9 @@ function UI.ShowDebug()
 end
 
 function UI.Refresh()
-    if not (debug and debug:IsShown()) then return end
+    if not (debug and debug:IsShown()) then
+        return
+    end
     local data = current and ns.Debug.inspect(current)
     for i = 1, ROWS do
         local row = data and data.rows[i]
@@ -237,7 +269,9 @@ function UI.Refresh()
     debug.import:SetShown(ns.Debug.canImport())
     local log = ns.Debug.messages()
     local shown = {}
-    for i = math.max(1, #log - 5), #log do shown[#shown + 1] = log[i] end
+    for i = math.max(1, #log - 5), #log do
+        shown[#shown + 1] = log[i]
+    end
     debug.messages:SetText(colored(GOLD, "Messages") .. "\n" .. (#shown > 0 and table.concat(shown, "\n") or "(none)"))
     debug.stats:SetText(ns.Debug.stats())
 end
