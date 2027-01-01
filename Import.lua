@@ -6,8 +6,6 @@ ns.Import = Import
 local EUI_SAME = { ilvlMin = true, ilvlMax = true, classID = true, subClassID = true }
 local BINDS = { bop = true, boe = true, warbound = true }
 
--- An EllesmereUI rule set ({ all, any, none }) as one Songbook rule. Returns the rule (nil for none) and
--- whether it came over whole; false when it holds something a Songbook rule cannot say.
 function Import.ellesmereRule(set)
     if type(set) ~= "table" then
         return nil, true
@@ -70,8 +68,7 @@ function Import.ellesmereRule(set)
     return rule, true
 end
 
--- EllesmereUI's built-in categories and the Songbook default that took their place
-Import.EUI_TO_KEY = {
+Import.ELLESMERE_BUILTIN_TO_SONGBOOK_DEFAULT = {
     ["Junk"] = "junk",
     ["Camp Items"] = "camp",
     ["Consumables"] = "potions",
@@ -83,15 +80,6 @@ Import.EUI_TO_KEY = {
     ["Miscellaneous"] = "miscellaneous",
 }
 
--- raw: { key, name, icon, user, set, items } per EllesmereUI category. categories: Songbook's list.
--- currentOf(itemID): the item's Songbook key now, or nil while it loads.
--- A player's own category comes over whole, unless a default has its name. An item put by hand in a built-in
--- one (or in such a same-named one) is moved only when Songbook's defaults would leave it in Miscellaneous:
--- the defaults file the rest, quest items and junk among them, by what they are, and pinning would stop that.
--- Quest items are never moved: asked about without a bag slot, some of them land in Miscellaneous, and a pin
--- would keep them out of Quest Starters and Completed.
--- Returns the list for Logic.import, the names whose rule did not come, the items left to the defaults, and the
--- plan: per EllesmereUI category, where it goes, for the import prompt.
 function Import.ellesmere(raw, categories, currentOf)
     local nameOf, keyByName = {}, {}
     for _, c in ipairs(categories) do
@@ -105,7 +93,9 @@ function Import.ellesmere(raw, categories, currentOf)
     for _, c in ipairs(raw) do
         local name = type(c.name) == "string" and c.name:match("^%s*(.-)%s*$") or ""
         local items = type(c.items) == "table" and c.items or {}
-        local target = c.user and keyByName[name:lower()] or (not c.user and Import.EUI_TO_KEY[c.key]) or nil
+        local target = c.user and keyByName[name:lower()]
+            or (not c.user and Import.ELLESMERE_BUILTIN_TO_SONGBOOK_DEFAULT[c.key])
+            or nil
         if c.user and not target and name ~= "" and #name <= 40 then
             local entry =
                 { name = name, icon = type(c.icon) == "number" and c.icon or nil, items = #items > 0 and items or nil }
@@ -144,7 +134,6 @@ local function plural(n, one, many)
     return n == 1 and ("1 " .. one) or (n .. " " .. (many or (one .. "s")))
 end
 
--- The import prompt's two columns and summary, in words. after: Songbook's list as it would be after the import.
 function Import.describe(plan, after)
     local byKey, keyByName = {}, {}
     for _, c in ipairs(after) do
@@ -246,8 +235,6 @@ function Import.describe(plan, after)
     return left, right, summary
 end
 
--- What EllesmereUI's category manager holds, as Import.ellesmere takes it. Its own views (set gear, recent,
--- pinned, the catch-all) are not categories, so they stay behind.
 function Import.readEllesmere(mgr)
     if not (mgr and mgr.GetCategories) then
         return nil

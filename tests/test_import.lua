@@ -9,7 +9,6 @@ local function eq(a, b, msg)
     end
 end
 
--- EllesmereUI rule sets as one Songbook rule
 local r, whole = I.ellesmereRule({
     all = { classID = 4, subClassID = 2, quality = { [2] = true, [3] = true }, bind = "boe", ilvlMin = 20 },
 })
@@ -36,7 +35,6 @@ eq(r, nil, "off conditions are no rule")
 eq(whole, true, "and nothing is lost")
 eq(select(2, I.ellesmereRule(nil)), true, "no rule set is fine")
 
--- EllesmereUI categories as an import list
 local cats = {
     { key = "junk", name = "Junk" },
     { key = "camp", name = "Camp", parent = "field_kit" },
@@ -103,7 +101,6 @@ eq(byName["Quest Items"], nil, "quest items are never moved, even from Miscellan
 eq(#list, 3, "Camp, Herbs, Odd")
 eq(#left, 5, "five left to the defaults (279950 is still loading)")
 
--- reading EllesmereUI's category manager
 local mgr = {
     GetCategories = function()
         return {

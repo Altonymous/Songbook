@@ -2,9 +2,6 @@ local _, ns = ...
 local UI = {}
 ns.UI = UI
 
--- The only two windows Songbook draws: the import prompt and the debug window. Both are made on first use, so an
--- addon that only asks for categories never pays for them.
-
 local COLORS = { add = "ff9fe3b0", merge = "ffa9c4ff", lost = "ffffb39a" }
 local GOLD = "ffffd100"
 
@@ -38,7 +35,6 @@ local function button(parent, text, width)
     return b
 end
 
--- One font string per line, reused between shows; each sits under the one before, so wrapped lines push the rest down.
 local function lines(parent, width)
     local pool, used = {}, 0
     local column = {}
@@ -228,7 +224,6 @@ local function makeDebug()
     return f
 end
 
--- Shift-clicking an item anywhere inserts its link into chat; while the window is open it also lands here.
 local function hookLinks()
     local function onLink(link)
         if debug and debug:IsShown() and type(link) == "string" and link:find("|Hitem:", 1, true) then

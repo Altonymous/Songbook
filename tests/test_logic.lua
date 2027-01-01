@@ -17,7 +17,6 @@ local function item(t)
     return t
 end
 
--- built-in categories by item class
 local d = db()
 eq(L.classify(d, 1, item({ classID = 0, subClassID = 1 })), "potions", "a potion")
 eq(L.classify(d, 1002, item({ classID = 0, subClassID = 7 })), "other_consumables", "a bandage")
@@ -36,12 +35,10 @@ eq(L.classify(d, 8, item({ classID = 4, quality = 2 })), "armor", "a green item 
 eq(L.list(d)[1].key, "junk", "Junk comes first")
 eq(L.list(d)[1].builtin, true, "built-ins are marked")
 
--- no guess while the item loads
 eq(L.classify(d, 9, { classID = 4 }), nil, "an item still loading gets no category")
 L.setPinned(d, 9, "weapons")
 eq(L.classify(d, 9, { classID = 4 }), "weapons", "an item put in by hand is known even while loading")
 
--- by hand wins; one category per item; back to automatic
 d = db()
 local fishing = L.create(d, "Angling")
 eq(fishing, "custom:1", "first custom key")
@@ -56,7 +53,6 @@ eq(L.classify(d, 6256, item({ classID = 2, subClassID = 20 })), "tackle", "autom
 eq(L.setPinned(d, 6256, "miscellaneous"), false, "nothing goes in Miscellaneous by hand")
 eq(L.setPinned(d, 6256, "nope"), false, "nor in a category that does not exist")
 
--- names, order, delete
 d = db()
 eq(select(1, L.create(d, "  ")), nil, "empty name refused")
 local a = L.create(d, "Camping")
@@ -76,14 +72,12 @@ eq(L.delete(d, a), true, "a custom one can")
 eq(L.setPinned(d, 12, a), false, "a deleted category takes no items")
 eq(L.classify(d, 11, item({ classID = 4 })), "armor", "its items go back to automatic")
 
--- a new category goes after Junk, before the item types
 d = db()
 L.create(d, "First")
 local second = L.create(d, "Second")
 eq(L.list(d)[9].key, second, "after Junk, the quest categories and the player's earlier category")
 eq(L.list(d)[10].key, "field_kit", "and before the other built-ins")
 
--- one rule per category
 d = db()
 local green = L.create(d, "Green gear")
 eq(L.setRule(d, green, { qualityMin = 2, qualityMax = 2, classID = 4 }), true, "set a rule")
@@ -108,7 +102,6 @@ eq(L.setRule(d, "miscellaneous", { classID = 2 }), false, "Miscellaneous takes n
 eq(L.setRule(d, "junk", { name = "bauble" }), true, "a built-in can have a rule")
 eq(L.classify(d, 24, item({ classID = 7, quality = 2, name = "Shiny Bauble" })), "junk", "which pulls more items in")
 
--- each condition
 local function matches(rule, info, bound)
     return L.matchRule(rule, info, bound)
 end
@@ -131,7 +124,6 @@ eq(matches({ bind = "warbound" }, { bindType = 9 }), true, "warbound until equip
 eq(matches({ bind = { "bop", "warbound" } }, { bindType = 7 }), true, "a list of bindings")
 eq(matches({ bind = "boe" }, { bindType = 8 }), false, "warbound is not BoE")
 
--- import
 d = db()
 local camp = L.create(d, "Camping")
 eq(
@@ -173,7 +165,6 @@ eq(
 )
 eq(L.import(d, "Bad", { { name = "Fine" } }), 1, "the source can be tried again after a refusal")
 
--- saved data from version 1
 d = L.fill({
     version = 1,
     custom = { ["custom:1"] = { id = 1, name = "Old" } },
@@ -191,7 +182,6 @@ eq(L.classify(d, 6, item({ classID = 2 })), "custom:1", "the first rule is kept"
 eq(L.classify(d, 7, item({ classID = 4 })), "armor", "and it does not match everything")
 eq(d.include, nil, "old fields are gone")
 
--- the default set
 d = db()
 eq(L.classify(d, 279978, item({ classID = 15 })), "camp", "Camp Tent is a camp item")
 eq(L.classify(d, 6948, item({ classID = 15 })), "camp", "the Hearthstone is in Camp")
@@ -234,7 +224,6 @@ for _, c in ipairs(L.list(d)) do
 end
 eq(L.classify(d, 58, item({ classID = 99 })), "miscellaneous", "a parent takes nothing itself")
 
--- quests
 d = db()
 eq(L.classify(d, 60, item({ classID = 12 })), "quest_in_progress", "a quest item")
 eq(L.classify(d, 61, item({ classID = 0, bindType = 4 })), "quest_in_progress", "a consumable bound as a quest item")
@@ -324,7 +313,6 @@ for _, c in ipairs(L.list(d)) do
 end
 eq(parentOf.quest_completed, "quests", "the quest categories are inside Quests")
 
--- nesting
 d = db()
 local mine = L.create(d, "Mine")
 eq(L.setParent(d, mine, "field_kit"), true, "put a category inside another")
@@ -355,13 +343,11 @@ eq(
     "an unknown parent is refused"
 )
 
--- item ids
 eq(L.itemID(6256), 6256, "number")
 eq(L.itemID("|cffffffff|Hitem:6256::::::::|h[Fishing Pole]|h|r"), 6256, "link")
 eq(L.itemID("6256"), 6256, "numeric string")
 eq(L.itemID("nonsense"), nil, "no id")
 
--- IsInside: a category, its parent and further up
 do
     local d = db()
     eq(L.isInside(d, "tackle", "fishing"), true, "Tackle is inside Fishing")

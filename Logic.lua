@@ -2,47 +2,44 @@ local _, ns = ...
 local Logic = {}
 ns.Logic = Logic
 
-local function set(ids)
-    local out = {}
-    for _, id in ipairs(ids) do
-        out[id] = true
-    end
-    return out
-end
-
 local LISTS = ns.Lists
-local CAMP, TACKLE, LURES, TOOLS, IMBUES, FOOD, COMPLETED, REPUTATION =
-    set(LISTS.camp),
-    set(LISTS.tackle),
-    set(LISTS.lures),
-    set(LISTS.tools),
-    set(LISTS.imbues),
-    set(LISTS.food),
-    set(LISTS.completed),
-    set(LISTS.reputation)
-local BOOKS, WORK_ORDERS, QUEST_CHAIN, SEASONAL =
-    set(LISTS.books), set(LISTS.work_orders), set(LISTS.quest_chain), set(LISTS.seasonal)
-
--- Classic icon paths, there since launch. Newer file ids (EllesmereUI's 75xxxxx ones) are missing on Forever.
 local ICONS = "Interface\\Icons\\"
 
--- A quest item: filed as one (class 12), bound as one (Enum.ItemBind.Quest is 4), or marked so in its bag slot.
+local CLASS = {
+    consumable = 0,
+    container = 1,
+    weapon = 2,
+    gem = 3,
+    armor = 4,
+    reagent = 5,
+    projectile = 6,
+    tradegoods = 7,
+    itemEnhancement = 8,
+    recipe = 9,
+    quiver = 11,
+    questItem = 12,
+    key = 13,
+    miscellaneous = 15,
+    profession = 19,
+}
+local CONSUMABLE = { potion = 1, elixir = 2, flask = 3, scroll = 4, food = 5, itemEnhancement = 6 }
+local MISCELLANEOUS = { junk = 0, reagent = 1, companionPet = 2, holiday = 3, other = 4, mount = 5 }
+local WEAPON_FISHING_POLE = 20
+local BIND_TYPE = { onPickup = 1, onEquip = 2, quest = 4, account = 7, warbound = 8, accountUntilEquipped = 9 }
+local POOR_QUALITY = 0
+
 local function questItem(info, slot)
-    return info.classID == 12 or info.bindType == 4 or (slot ~= nil and slot.questItem == true)
+    return info.classID == CLASS.questItem
+        or info.bindType == BIND_TYPE.quest
+        or (slot ~= nil and slot.questItem == true)
 end
 
 local function questDone(slot)
     return slot ~= nil and slot.questID ~= nil and slot.questDone == true
 end
 
--- The built-in categories, in their default categorization order: each special case comes before the broader
--- category that would otherwise take its items. rules are any-of, in the same shape as a player's rule; classID
--- values are Enum.ItemClass ids, so they do not depend on the game's language. Consumable subclasses follow
--- Enum.ItemConsumableSubclass (1 potion, 2 elixir, 3 flask, 4 scroll, 6 item enhancement). test is for what a rule cannot
--- say: the quest log, read through the bag slot. Parents take nothing themselves. early ones stay ahead of the player's
--- own categories. The quest tests leave each other's items alone, so their order is free to be the display order.
 Logic.BUILTIN = {
-    { key = "junk", name = "Junk", icon = 877477, early = true, rules = { { qualityMax = 0 } } },
+    { key = "junk", name = "Junk", icon = 877477, early = true, rules = { { qualityMax = POOR_QUALITY } } },
     { key = "quests", name = "Quests", icon = ICONS .. "inv_misc_map_01", early = true },
     {
         key = "quest_starters",
@@ -70,7 +67,7 @@ Logic.BUILTIN = {
         icon = ICONS .. "INV_Misc_Note_03",
         parent = "quests",
         early = true,
-        items = QUEST_CHAIN,
+        items = LISTS.quest_chain,
         test = function(info, slot)
             return questItem(info, slot) and not questDone(slot)
         end,
@@ -81,7 +78,7 @@ Logic.BUILTIN = {
         icon = ICONS .. "INV_Misc_Note_02",
         parent = "quests",
         early = true,
-        items = COMPLETED,
+        items = LISTS.completed,
         test = function(_, slot)
             return questDone(slot)
         end,
@@ -92,102 +89,108 @@ Logic.BUILTIN = {
         icon = ICONS .. "INV_Misc_Book_09",
         parent = "quests",
         early = true,
-        items = BOOKS,
+        items = LISTS.books,
     },
     { key = "field_kit", name = "Field Kit", icon = ICONS .. "inv_first_aid_70_medicalkit" },
     { key = "fishing", name = "Fishing", icon = ICONS .. "inv_fishingpole_01" },
     { key = "professions", name = "Professions", icon = ICONS .. "Trade_BlackSmithing" },
     { key = "equipment", name = "Equipment", icon = ICONS .. "inv_treasurechest_felfirecitadel" },
-    { key = "camp", name = "Camp", icon = ICONS .. "ui_campcollection", parent = "field_kit", items = CAMP },
+    { key = "camp", name = "Camp", icon = ICONS .. "ui_campcollection", parent = "field_kit", items = LISTS.camp },
     {
         key = "tackle",
         name = "Tackle",
         icon = 133152,
         parent = "fishing",
-        items = TACKLE,
-        rules = { { classID = 2, subClassID = 20 } },
+        items = LISTS.tackle,
+        rules = { { classID = CLASS.weapon, subClassID = WEAPON_FISHING_POLE } },
     },
-    { key = "lures", name = "Lures", icon = ICONS .. "INV_Misc_Orb_03", parent = "fishing", items = LURES },
-    { key = "work_orders", name = "Work Orders", icon = 134328, parent = "professions", items = WORK_ORDERS },
+    { key = "lures", name = "Lures", icon = ICONS .. "INV_Misc_Orb_03", parent = "fishing", items = LISTS.lures },
+    { key = "work_orders", name = "Work Orders", icon = 134328, parent = "professions", items = LISTS.work_orders },
     {
         key = "tools",
         name = "Tools",
         icon = ICONS .. "INV_Pick_02",
         parent = "professions",
-        items = TOOLS,
-        rules = { { classID = 19 } },
+        items = LISTS.tools,
+        rules = { { classID = CLASS.profession } },
     },
     {
         key = "elixirs",
         name = "Elixirs",
         icon = ICONS .. "INV_Potion_97",
         parent = "field_kit",
-        rules = { { classID = 0, subClassID = 2 } },
+        rules = { { classID = CLASS.consumable, subClassID = CONSUMABLE.elixir } },
     },
     {
         key = "flasks",
         name = "Flasks",
         icon = ICONS .. "INV_Potion_62",
         parent = "field_kit",
-        rules = { { classID = 0, subClassID = 3 } },
+        rules = { { classID = CLASS.consumable, subClassID = CONSUMABLE.flask } },
     },
     {
         key = "scrolls",
         name = "Scrolls",
         icon = 134938,
         parent = "field_kit",
-        rules = { { classID = 0, subClassID = 4 } },
+        rules = { { classID = CLASS.consumable, subClassID = CONSUMABLE.scroll } },
     },
     {
         key = "imbues",
         name = "Imbues",
         icon = ICONS .. "INV_Stone_SharpeningStone_01",
         parent = "field_kit",
-        items = IMBUES,
-        rules = { { classID = 0, subClassID = 6 }, { classID = { 3, 8 } } },
+        items = LISTS.imbues,
+        rules = {
+            { classID = CLASS.consumable, subClassID = CONSUMABLE.itemEnhancement },
+            { classID = { CLASS.gem, CLASS.itemEnhancement } },
+        },
     },
     {
         key = "food",
         name = "Food",
         icon = 133899,
         parent = "field_kit",
-        items = FOOD,
-        rules = { { classID = 0, subClassID = 5 } },
+        items = LISTS.food,
+        rules = { { classID = CLASS.consumable, subClassID = CONSUMABLE.food } },
     },
     {
         key = "potions",
         name = "Potions",
         icon = ICONS .. "inv_potion_131",
         parent = "field_kit",
-        rules = { { classID = 0, subClassID = 1 } },
+        rules = { { classID = CLASS.consumable, subClassID = CONSUMABLE.potion } },
     },
     {
         key = "other_consumables",
         name = "Other",
         icon = ICONS .. "INV_Misc_Bandage_15",
         parent = "field_kit",
-        rules = { { classID = 0 } },
+        rules = { { classID = CLASS.consumable } },
     },
     {
         key = "reagents",
         name = "Reagents",
         icon = 133944,
         parent = "field_kit",
-        rules = { { classID = { 5, 6 } }, { classID = 15, subClassID = 1 } },
+        rules = {
+            { classID = { CLASS.reagent, CLASS.projectile } },
+            { classID = CLASS.miscellaneous, subClassID = MISCELLANEOUS.reagent },
+        },
     },
     {
         key = "materials",
         name = "Materials",
         icon = ICONS .. "INV_Fabric_Linen_01",
         parent = "professions",
-        rules = { { classID = 7 } },
+        rules = { { classID = CLASS.tradegoods } },
     },
     {
         key = "recipes",
         name = "Recipes",
         icon = ICONS .. "INV_Scroll_03",
         parent = "professions",
-        rules = { { classID = 9 } },
+        rules = { { classID = CLASS.recipe } },
     },
     {
         key = "trinkets",
@@ -196,18 +199,20 @@ Logic.BUILTIN = {
         parent = "equipment",
         rules = { { equipLoc = "INVTYPE_TRINKET" } },
     },
-    { key = "weapons", name = "Weapons", icon = 132400, parent = "equipment", rules = { { classID = 2 } } },
-    { key = "armor", name = "Armor", icon = 132637, parent = "equipment", rules = { { classID = 4 } } },
-    { key = "containers", name = "Containers", icon = ICONS .. "INV_Misc_Bag_07", rules = { { classID = { 1, 11 } } } },
-    { key = "keys", name = "Keys", icon = ICONS .. "INV_Misc_Key_03", rules = { { classID = 13 } } },
-    -- Miscellaneous subclasses (Enum.ItemMiscellaneousSubclass): 2 companion pet, 3 holiday, 5 mount.
-    -- Collectibles first: a holiday pet (Jingling Bell) is filed by the game as Holiday, and the pet and mount
-    -- journals are what know it teaches one.
+    { key = "weapons", name = "Weapons", icon = 132400, parent = "equipment", rules = { { classID = CLASS.weapon } } },
+    { key = "armor", name = "Armor", icon = 132637, parent = "equipment", rules = { { classID = CLASS.armor } } },
+    {
+        key = "containers",
+        name = "Containers",
+        icon = ICONS .. "INV_Misc_Bag_07",
+        rules = { { classID = { CLASS.container, CLASS.quiver } } },
+    },
+    { key = "keys", name = "Keys", icon = ICONS .. "INV_Misc_Key_03", rules = { { classID = CLASS.key } } },
     {
         key = "collectibles",
         name = "Collectibles",
         icon = ICONS .. "INV_Box_PetCarrier_01",
-        rules = { { classID = 15, subClassID = { 2, 5 } } },
+        rules = { { classID = CLASS.miscellaneous, subClassID = { MISCELLANEOUS.companionPet, MISCELLANEOUS.mount } } },
         test = function(info)
             return info.collectible == true
         end,
@@ -216,13 +221,11 @@ Logic.BUILTIN = {
         key = "seasonal",
         name = "Seasonal",
         icon = ICONS .. "INV_Holiday_Christmas_Present_01",
-        items = SEASONAL,
-        rules = { { classID = 15, subClassID = 3 } },
+        items = LISTS.seasonal,
+        rules = { { classID = CLASS.miscellaneous, subClassID = MISCELLANEOUS.holiday } },
     },
-    -- Just before Miscellaneous, so it only gets what nothing else takes.
-    { key = "reputation", name = "Reputation", icon = 442743, items = REPUTATION },
+    { key = "reputation", name = "Reputation", icon = 442743, items = LISTS.reputation },
 }
--- Always last, and takes whatever no other category does.
 Logic.LAST = { key = "miscellaneous", name = "Miscellaneous", icon = 5524917 }
 local LAST = Logic.LAST.key
 
@@ -250,7 +253,6 @@ function Logic.newDB()
     }
 end
 
--- Version 1 kept a list of rules per category and an include list; a list-shaped rule would match every item now.
 local function upgrade(db)
     if (db.version or 1) >= VERSION then
         return
@@ -280,7 +282,6 @@ local function exists(db, key)
     return byKey[key] ~= nil or db.custom[key] ~= nil
 end
 
--- Everything an item can be put in by hand, given a rule or moved: every category but the last one.
 local function placeable(db, key)
     return key ~= LAST and exists(db, key)
 end
@@ -295,7 +296,6 @@ function Logic.name(db, key)
     return db.custom[key] and db.custom[key].name or nil
 end
 
--- db.parents holds the player's changes: a key, or false for a built-in moved to the top.
 function Logic.parent(db, key)
     local saved = db.parents[key]
     if saved ~= nil then
@@ -304,7 +304,6 @@ function Logic.parent(db, key)
     return byKey[key] and byKey[key].parent or nil
 end
 
--- A category counts as inside itself, so a bag window showing the picked category's items needs one test.
 function Logic.isInside(db, key, parentKey)
     if key == nil or parentKey == nil then
         return false
@@ -322,8 +321,6 @@ function Logic.icon(db, key)
     return db.icons[key] or (db.custom[key] and db.custom[key].icon) or (byKey[key] and byKey[key].icon) or nil
 end
 
--- Every category in categorization order: saved order first, then anything new (built-ins, then customs) at the end.
--- Miscellaneous always comes last and cannot be moved.
 function Logic.list(db)
     local out, seen = {}, {}
     local function add(key)
@@ -359,16 +356,17 @@ function Logic.list(db)
     return out
 end
 
--- Enum.ItemBind: 7 and 8 are account bound, 9 is account bound until equipped; all three are warbound to a player.
 local BIND = {
     bop = function(bindType)
-        return bindType == 1
+        return bindType == BIND_TYPE.onPickup
     end,
     boe = function(bindType, slot)
-        return bindType == 2 and not (slot and slot.bound)
+        return bindType == BIND_TYPE.onEquip and not (slot and slot.bound)
     end,
     warbound = function(bindType)
-        return bindType == 7 or bindType == 8 or bindType == 9
+        return bindType == BIND_TYPE.account
+            or bindType == BIND_TYPE.warbound
+            or bindType == BIND_TYPE.accountUntilEquipped
     end,
 }
 
@@ -422,14 +420,13 @@ local CONDITIONS = {
     end,
     name = function(want, info)
         local have = info.name and info.name:lower()
-        return have ~= nil and anyOf(want, function(w)
-            return have:find(w:lower(), 1, true) ~= nil
-        end)
+        return have ~= nil
+            and anyOf(want, function(w)
+                return have:find(w:lower(), 1, true) ~= nil
+            end)
     end,
 }
 
--- slot is what the bag slot says about this copy: { bound, questItem, questID, questActive, questDone }. It is nil
--- when the caller asked about the item in general.
 function Logic.matchRule(rule, info, slot)
     for field, want in pairs(rule) do
         if not CONDITIONS[field](want, info, slot) then
@@ -471,9 +468,6 @@ local function builtinMatch(def, itemID, info, slot)
     return false
 end
 
--- info: { loaded, classID, subClassID, equipLoc, quality, name, bindType, expansionID, ilvl, collectible }. Until loaded, only
--- the class fields are known, and a guess could put a grey item in its item type instead of Junk, so the answer is nil.
--- list: Logic.list(db), passed in by callers that classify many items at once.
 function Logic.classify(db, itemID, info, slot, list)
     local pinned = db.pinned[itemID]
     if pinned and placeable(db, pinned) then
@@ -528,7 +522,6 @@ local function orderedKeys(db, without)
     return keys
 end
 
--- A new category goes after the early built-ins and the player's other categories, before the rest, so its rule gets a chance.
 function Logic.create(db, name, icon)
     name = trim(name)
     local ok, err = checkName(db, name)
@@ -579,8 +572,6 @@ function Logic.setIcon(db, key, icon)
     return true
 end
 
--- Only the player's own categories can be deleted; items put in them by hand go back to automatic, and the
--- categories inside them move up a level.
 function Logic.delete(db, key)
     if not db.custom[key] then
         return false, "Only your own categories can be deleted."
@@ -611,7 +602,6 @@ function Logic.move(db, key, position)
     return true
 end
 
--- parentKey nil puts the category at the top. A category cannot go inside itself or inside one of its own.
 function Logic.setParent(db, key, parentKey)
     if not placeable(db, key) then
         return false, "No such category."
@@ -632,7 +622,6 @@ function Logic.setParent(db, key, parentKey)
     return true
 end
 
--- key nil sends the item back to automatic.
 function Logic.setPinned(db, itemID, key)
     if not itemID or (key ~= nil and not placeable(db, key)) then
         return false
@@ -663,7 +652,6 @@ local function copy(value)
     return out
 end
 
--- rule nil clears the category's rule. A copy is kept, so the caller changing its table later changes nothing here.
 function Logic.setRule(db, key, rule)
     if not placeable(db, key) then
         return false, "No such category."
@@ -682,7 +670,6 @@ function Logic.rule(db, key)
     return copy(db.rules[key])
 end
 
--- Checks every entry before changing anything, so a bad entry leaves the player's categories as they were.
 function Logic.import(db, source, list)
     if type(source) ~= "string" or source == "" then
         return nil, "Give the name of the addon you import from."
@@ -735,7 +722,6 @@ function Logic.import(db, source, list)
             Logic.setPinned(db, Logic.itemID(id), key)
         end
     end
-    -- Parents are set once every entry exists, so an entry can name a parent that comes later in the list.
     for _, entry in ipairs(list) do
         if entry.parent ~= nil then
             local parentKey = placeable(db, entry.parent) and entry.parent or keyByName(db, trim(entry.parent))
@@ -801,7 +787,6 @@ local function reason(db, itemID, info, slot, list)
     return LAST, "nothing else took it"
 end
 
--- What the debug window shows: the same answer as classify, and what gave it.
 function Logic.explain(db, itemID, info, slot, list)
     list = list or Logic.list(db)
     local pinned = db.pinned[itemID]
@@ -812,7 +797,6 @@ function Logic.explain(db, itemID, info, slot, list)
     return reason(db, itemID, info, slot, list)
 end
 
--- An item id from a number, a number in a string, or an item link.
 function Logic.itemID(item)
     if type(item) == "number" then
         return item

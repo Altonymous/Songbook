@@ -33,14 +33,14 @@ Songbook/
 Players put any item in any category in game, by hand. To make an item part of a default for everyone:
 
 1. Find its id: drop the item on the `/songbook debug` window; it shows the id, where the item goes now and why.
-2. Add a line to the right list in `Lists.lua`: the id, then `-- ` and its name.
+2. Add a line to the right list in `Lists.lua`: `[id] = "Item Name",`.
 3. Add it under **Unreleased** in `CHANGELOG.md`, and raise the patch number of `## Version` in `Songbook.toc` (1.0 to 1.0.1, then 1.0.2).
 4. Run the tests.
 
 ## Run the tests
 
 ```sh
-luajit tests/test_logic.lua && luajit tests/test_import.lua && luajit tests/smoke.lua
+sh tests/run.sh
 ```
 
 ## Try it in the game

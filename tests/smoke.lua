@@ -1,4 +1,3 @@
--- Loads the addon against stubbed WoW globals and drives the public interface the way another addon would.
 local fails = 0
 local out = io.stdout
 local function check(cond, msg)
@@ -138,7 +137,6 @@ local ns = {}
 for _, file in ipairs({ "Lists.lua", "Logic.lua", "Import.lua" }) do
     assert(loadfile(file))("Songbook", ns)
 end
--- UI.lua draws frames; the test stands in for it and records what Songbook asked it to show.
 local offered, debugShown = {}, 0
 ns.UI = {
     ShowImport = function(offer, yes, no)
