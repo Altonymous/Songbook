@@ -37,8 +37,8 @@ Categories can hold other categories. Selecting a parent, such as Field Kit, sho
 | &nbsp;&nbsp;&nbsp;&nbsp;Completed | `quest_completed` | items that begin a quest you have already done (needs bag and slot), and items with only a hand-in left that are not library books | 5th | `INV_Misc_Note_02` |
 | &nbsp;&nbsp;&nbsp;&nbsp;Books | `books` | the 40 library books, handed in to Garion Wendell in Stormwind or Owen Thadd in Undercity | 6th | `INV_Misc_Book_09` |
 | Keys | `keys` | keys | 26th | `INV_Misc_Key_03` |
-| Seasonal | `seasonal` | holiday items: Snowball, Preserved Holly, Filled Festive Mug | 27th | `INV_Holiday_Christmas_Present_01` |
-| Collectibles | `collectibles` | pets and mounts you have not learned yet | 28th | `INV_Box_PetCarrier_01` |
+| Collectibles | `collectibles` | pets and mounts you have not learned yet, holiday ones included (Jingling Bell) | 27th | `INV_Box_PetCarrier_01` |
+| Seasonal | `seasonal` | holiday items: Snowball, Preserved Holly, Filled Festive Mug | 28th | `INV_Holiday_Christmas_Present_01` |
 | Reputation | `reputation` | items you hand in for reputation | 29th | 442743 |
 | Miscellaneous | `miscellaneous` | everything no other category takes | last | 5524917 |
 

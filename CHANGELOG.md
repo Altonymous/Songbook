@@ -4,7 +4,7 @@
 
 **Added**
 - Seasonal: holiday items such as Snowball and Preserved Holly.
-- Collectibles: pets and mounts to learn.
+- Collectibles: pets and mounts to learn, holiday ones such as Jingling Bell included.
 - The debug window (`/songbook debug`, or `/sb debug` when free): drop an item or shift-click a link to see its category, why, and the game's data for it, with Songbook's messages and the stats line.
 - The EllesmereUI Bags import now asks first, showing where each category goes. No is remembered; `/songbook import` or the debug window shows it again.
 - `AddMessageListener` and `RemoveMessageListener`, for addons that want to show Songbook's messages.

@@ -69,10 +69,12 @@ Logic.BUILTIN = {
     { key = "containers", name = "Containers", icon = ICONS .. "INV_Misc_Bag_07", rules = { { classID = { 1, 11 } } } },
     { key = "keys", name = "Keys", icon = ICONS .. "INV_Misc_Key_03", rules = { { classID = 13 } } },
     -- Miscellaneous subclasses (Enum.ItemMiscellaneousSubclass): 2 companion pet, 3 holiday, 5 mount.
+    -- Collectibles first: a holiday pet (Jingling Bell) is filed by the game as Holiday, and the pet and mount
+    -- journals are what know it teaches one.
+    { key = "collectibles", name = "Collectibles", icon = ICONS .. "INV_Box_PetCarrier_01",
+        rules = { { classID = 15, subClassID = { 2, 5 } } }, test = function(info) return info.collectible == true end },
     { key = "seasonal", name = "Seasonal", icon = ICONS .. "INV_Holiday_Christmas_Present_01", items = SEASONAL,
         rules = { { classID = 15, subClassID = 3 } } },
-    { key = "collectibles", name = "Collectibles", icon = ICONS .. "INV_Box_PetCarrier_01",
-        rules = { { classID = 15, subClassID = { 2, 5 } } } },
     -- Just before Miscellaneous, so it only gets what nothing else takes.
     { key = "reputation", name = "Reputation", icon = 442743, items = REPUTATION },
 }
@@ -232,7 +234,7 @@ local function builtinMatch(def, itemID, info, slot)
     return false
 end
 
--- info: { loaded, classID, subClassID, equipLoc, quality, name, bindType, expansionID, ilvl }. Until loaded, only
+-- info: { loaded, classID, subClassID, equipLoc, quality, name, bindType, expansionID, ilvl, collectible }. Until loaded, only
 -- the class fields are known, and a guess could put a grey item in its item type instead of Junk, so the answer is nil.
 -- list: Logic.list(db), passed in by callers that classify many items at once.
 function Logic.classify(db, itemID, info, slot, list)
@@ -452,7 +454,7 @@ local function reason(db, itemID, info, slot, list)
         end
         if def then
             if def.items and def.items[itemID] then return c.key, ("on Songbook's %s list"):format(name) end
-            if def.test and def.test(info, slot) then return c.key, ("the %s quest test"):format(name) end
+            if def.test and def.test(info, slot) then return c.key, ("the %s check (%s)"):format(name, c.key == "collectibles" and "pet or mount journal" or "quest log") end
             for _, r in ipairs(def.rules or {}) do
                 if Logic.matchRule(r, info, slot) then return c.key, ("rule %s (%s)"):format(Logic.describeRule(r), name) end
             end

@@ -53,6 +53,8 @@ end }
 C_QuestLog = { IsQuestFlaggedCompleted = function(id) return id == 43 end }
 ItemLocation = { CreateFromBagAndSlot = function(_, bag, slot) return { bag = bag, slot = slot } end }
 
+items[21308] = { name = "Jingling Bell", class = 15, sub = 3, quality = 1, ilvl = 1, bind = 3 }
+C_PetJournal = { GetPetInfoByItemID = function(id) if id == 21308 then return "Father Winter's Helper" end end }
 items[4] = { name = "Odd Trinket", class = 15, sub = 4, quality = 1, ilvl = 1, bind = 0 }
 C_Timer = { After = function(_, fn) fn() end }
 _G.EUI_CategoryManager = {
@@ -106,6 +108,7 @@ local key, name = API.GetItemCategory(6256)
 check(key == "tackle" and name == "Tackle", "a fishing pole is in Tackle by default")
 check(API.GetItemCategory("|cffffffff|Hitem:118::::::::|h[Minor Healing Potion]|h|r") == "potions", "links work too")
 check(API.GetItemCategory(9999) == "junk", "a grey item is junk")
+check(API.GetItemCategory(21308) == "collectibles", "a holiday pet the pet journal knows is Collectibles")
 check(API.GetItemCategory("not an item") == nil, "nonsense gives nil")
 
 local heard = {}

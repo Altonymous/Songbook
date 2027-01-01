@@ -59,6 +59,15 @@ local function infoOf(item)
         info.loaded = true
         info.name, info.quality, info.ilvl, info.bindType, info.expansionID = name, quality, ilvl, bindType, expansionID
     end
+    local itemID = Logic.itemID(item)
+    if itemID and C_PetJournal and C_PetJournal.GetPetInfoByItemID then
+        local okPet, speciesName = pcall(C_PetJournal.GetPetInfoByItemID, itemID)
+        if okPet and speciesName then info.collectible = true end
+    end
+    if itemID and not info.collectible and C_MountJournal and C_MountJournal.GetMountFromItem then
+        local okMount, mountID = pcall(C_MountJournal.GetMountFromItem, itemID)
+        if okMount and mountID then info.collectible = true end
+    end
     -- GetItemInfo gives the base level; a link of an upgraded or scaled copy has its own.
     if type(item) == "string" and C_Item.GetDetailedItemLevelInfo then
         local okLevel, level = pcall(C_Item.GetDetailedItemLevelInfo, item)

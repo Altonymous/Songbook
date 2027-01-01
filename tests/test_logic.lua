@@ -197,6 +197,7 @@ eq(L.classify(d, 21171, item { classID = 15, subClassID = 4 }), "seasonal", "and
 eq(L.classify(d, 21328, item { classID = 15, subClassID = 0, quality = 1 }), "seasonal", "a holiday item Forever files as Junk is Seasonal by list")
 eq(L.classify(d, 21308, item { classID = 15, subClassID = 2 }), "collectibles", "a pet to learn is Collectibles")
 eq(L.classify(d, 68, item { classID = 15, subClassID = 5 }), "collectibles", "and so is a mount to learn")
+eq(L.classify(d, 21308, item { classID = 15, subClassID = 3, collectible = true }), "collectibles", "a holiday pet is Collectibles, not Seasonal")
 eq(L.classify(d, 282337, item { classID = 15, subClassID = 4 }), "quest_in_progress", "a listed quest chain step is In Progress")
 local key, why = L.explain(d, 17202, item { classID = 15, subClassID = 3 })
 eq(key, "seasonal", "explain gives the same answer as classify")
