@@ -5,6 +5,7 @@
 ## Version: 1.4.0
 ## SavedVariables: SongbookDB
 ## Category: Inventory
+## IconTexture: Interface\Icons\INV_Misc_Drum_01
 
 Lists.lua
 Logic.lua
