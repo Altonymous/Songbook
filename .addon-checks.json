@@ -1,0 +1,14 @@
+{
+  "docsAllow": ["EllesmereUI", "EllesmereUIBags"],
+  "globals": ["Songbook", "SLASH_SONGBOOK1", "SLASH_SONGBOOK2"],
+  "libraryUiFiles": {
+    "ImportPrompt.lua": "consent",
+    "DebugWindow.lua": "debug",
+    "Slash.lua": "debug"
+  },
+  "referenceAllow": [
+    { "name": "EllesmereUI", "file": "Core.lua", "why": "import source, read only: reads its saved categories for the consent-prompted import" },
+    { "name": "EllesmereUI", "file": "ImportPrompt.lua", "why": "import source, read only: the consent prompt names where the categories come from" },
+    { "name": "EllesmereUI", "file": "DebugWindow.lua", "why": "import source, read only: button that reopens the consent prompt" }
+  ]
+}
