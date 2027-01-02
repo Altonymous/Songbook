@@ -3,6 +3,7 @@
 ## Notes: Item categories for bag, vendor and auction addons. Sorts items by type, lets players make their own categories, and gives other addons one place to ask which category an item is in.
 ## Author: Altonymous
 ## Version: 1.4.0
+## X-Curse-Project-ID: 1915367
 ## SavedVariables: SongbookDB
 ## Category: Inventory
 ## Category-enUS: Inventory
