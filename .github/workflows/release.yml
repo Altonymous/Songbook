@@ -1,0 +1,98 @@
+name: Release on version bump
+
+on:
+  push:
+    branches: [main]
+    paths: ['*.toc']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Full history and all tags: the tag check and the packager both need them.
+          fetch-depth: 0
+
+      - name: Decide whether to release
+        id: decide
+        env:
+          BEFORE: ${{ github.event.before }}
+          HAS_KEY: ${{ secrets.CF_API_KEY != '' }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+
+          version_of() { sed -n 's/^## Version:[[:space:]]*//p' | tr -d '\r' | head -n 1; }
+          skip() { echo "::notice::$1"; exit 0; }
+
+          toc=$(ls -- *.toc | head -n 1)
+          new=$(version_of < "$toc")
+          old=
+          if git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+            old_toc=$(git ls-tree --name-only "$BEFORE" | grep -m 1 '\.toc$' || true)
+            if [ -n "$old_toc" ]; then
+              old=$(git show "$BEFORE:$old_toc" | version_of)
+            fi
+          fi
+
+          if ! [[ $new =~ ^[0-9A-Za-z][0-9A-Za-z.+-]*$ ]]; then
+            echo "::error::$toc has no usable '## Version' line."
+            exit 1
+          fi
+          tag="v$new"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+          if [ "$new" = "$old" ]; then
+            skip "Version is still $new. Nothing to release."
+          fi
+
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            # A re-run after a failed upload finds its own tag on this commit and must still package.
+            if [ "$HAS_KEY" = "true" ] && [ "$RUN_ATTEMPT" -gt 1 ] \
+              && [ "$(git rev-parse "$tag^{commit}")" = "$(git rev-parse HEAD)" ]; then
+              echo "Tag $tag is already on this commit. Re-run packages it again."
+              echo "package=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            skip "Tag $tag already exists. Nothing to release."
+          fi
+
+          echo "Version changed from ${old:-none} to $new."
+          echo "push_tag=true" >> "$GITHUB_OUTPUT"
+          if [ "$HAS_KEY" = "true" ]; then
+            echo "package=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Tagging $tag. CF_API_KEY is not set, so this job does not package: the repo's CurseForge webhook packages the tag as the release."
+          fi
+
+      - name: Tag the version
+        if: steps.decide.outputs.push_tag == 'true'
+        env:
+          TAG: ${{ steps.decide.outputs.tag }}
+        run: |
+          set -euo pipefail
+          git tag "$TAG"
+          git push origin "refs/tags/$TAG"
+
+      - name: Package and upload to CurseForge
+        if: steps.decide.outputs.package == 'true'
+        env:
+          TAG: ${{ steps.decide.outputs.tag }}
+          CF_API_KEY: ${{ secrets.CF_API_KEY }}
+        run: |
+          set -euo pipefail
+          git clone --quiet --depth 1 --branch v2 https://github.com/BigWigsMods/packager.git "$RUNNER_TEMP/packager"
+          # The packager refuses to build a tagged commit on a branch push ("Found future tag"),
+          # expecting a separate tag-push run. A tag pushed with the default token starts no run,
+          # so release.sh is called directly with the ref set to the tag; a `uses:` step cannot
+          # override GITHUB_REF.
+          GITHUB_REF="refs/tags/$TAG" GITHUB_REF_NAME="$TAG" GITHUB_REF_TYPE=tag \
+            "$RUNNER_TEMP/packager/release.sh"
